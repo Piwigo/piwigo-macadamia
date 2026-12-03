@@ -121,6 +121,10 @@ a:hover {
   display: none !important;
 }
 
+.contentWithMenu {
+  margin-left: 0px !important;
+}
+
 #content.content {
   padding: 40px 50px !important;
   box-sizing: border-box;
