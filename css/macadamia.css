@@ -360,6 +360,10 @@ BODY {
 }
 /* (SWITCHBOX)  */
 
+.categoryActions {
+  position: relative;
+}
+
 .switchBox {
   position: absolute;
   top: 35px !important;
