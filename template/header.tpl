@@ -201,6 +201,16 @@
                 </div>
               </li>
             {/if}
+            {if isset($blocks.mbMenu->data.people)}
+              {assign var='people_link' value=$blocks.mbMenu->data.people}
+              <li>
+                <div class="tag-item-row">
+                  <a href="{$people_link.URL}">
+                    {$people_link.NAME}
+                  </a>
+                </div>
+              </li>
+            {/if}
             {if isset($blocks.mbMenu->data.comments)}
               {assign var='comment_link' value=$blocks.mbMenu->data.comments}
               <li>
