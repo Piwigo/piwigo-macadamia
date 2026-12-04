@@ -23,6 +23,7 @@
           </h2>
         {/if}
         {$SELECTED_TAGS_TEMPLATE}
+        {$SELECTED_PEOPLE_TEMPLATE}
       </div>
     </div>
 
@@ -129,6 +130,9 @@
   <div class="action-buttons">
     {if isset($COMBINABLE_TAGS)}
       {include file='include/related_tags.inc.tpl'}
+    {/if}
+    {if !empty($COMBINABLE_PEOPLE)}
+      {include file='include/related_people.inc.tpl'}
     {/if}
   </div>
   <div class="mcs-container column">
