@@ -19,7 +19,7 @@
     });
     $(document).on('click', '.album-dropdown-menu .dropdown-item', function (event) {
       var $item = $(this);
-      if ($item.hasClass('btn-add-photos') || $item.hasClass('btn-edit-album')) {
+      if ($item.hasClass('btn-add-photos') || $item.hasClass('btn-edit-album') || $item.hasClass('btn-slideshow')) {
         event.stopPropagation();
         $('.album-dropdown-menu').removeClass('is-active');
         return;
