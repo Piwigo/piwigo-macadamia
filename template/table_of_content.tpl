@@ -15,14 +15,14 @@
               
               <a class="album-link" href="{$album.URL}">{$album.name}</a>
               <div class="album-counts">
-                {if $album.count_categories > 0}
-                  <span class="album-count subfolders-badge">
-                    {$album.count_categories} <i class="icon-folder"></i>
-                  </span>
-                {/if}
                 {if $album.count_images > 0}
                   <span class="album-count images-badge">
                     {$album.count_images} <i class="icon-picture"></i>
+                  </span>
+                {/if}
+                {if $album.count_categories > 0}
+                  <span class="album-count subfolders-badge">
+                    {$album.count_categories} <i class="icon-folder"></i>
                   </span>
                 {/if}
               </div>
