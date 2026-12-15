@@ -14,7 +14,23 @@
       var menu = container.querySelector('.sidebar-dropdown-menu');
       if (menu) {
         container.addEventListener('mouseenter', function () {
-          if (window.innerWidth > 768) menu.style.top = container.getBoundingClientRect().top - 21 + 'px';
+          window.clearTimeout(container._macadamDropdownCloseTimeout);
+          if (window.innerWidth > 768) {
+            document.querySelectorAll('.sidebar-dropdown-container.is-open').forEach(function (openContainer) {
+              if (openContainer !== container) {
+                window.clearTimeout(openContainer._macadamDropdownCloseTimeout);
+                openContainer.classList.remove('is-open');
+              }
+            });
+            menu.style.top = container.getBoundingClientRect().top - 21 + 'px';
+            container.classList.add('is-open');
+          }
+        });
+        container.addEventListener('mouseleave', function () {
+          container._macadamDropdownCloseTimeout = window.setTimeout(function () {
+            container.classList.remove('is-open');
+            container._macadamDropdownCloseTimeout = null;
+          }, 250);
         });
         var toggle = container.querySelector('.sidebar-icon-link-drop');
         if (toggle) toggle.addEventListener('click', function (event) {

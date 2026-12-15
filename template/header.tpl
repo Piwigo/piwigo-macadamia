@@ -184,9 +184,6 @@
                   {'Table of content'|translate}</a>
               </div>
             </li>
-            <li>
-              <div class="tag-item-row"><a href="{$collection.url}">{'Collections'|translate}</a></div>
-            </li>
             {* <hr> *}
             {if isset($blocks.mbMenu->data.tags)}
               {assign var='tag_link' value=$blocks.mbMenu->data.tags}
@@ -261,49 +258,29 @@
       </div>
 
       {* Dropdown container for Collections / Favorites *}
-      <div class="sidebar-dropdown-container sidebar-dropdown-container-collections">
-        {if isset($user_collections)}
-          <a class="sidebar-icon-link-drop sidebar-icon-link"><i
-              class="icon-star"></i></a>
-          <div class="sidebar-dropdown-menu">
-            <i class="icon-cross usable-icon mobile-close-btn"></i>
-            <div class="dropdown-menu-title">{'Collections'|translate}</div>
-            <ul class="album-dropdown-list">
-              {if !empty($user_collections)}
-                {foreach from=$user_collections item=collection}
+      {if isset($blocks.mbUserCollection)}
+        <div class="sidebar-dropdown-container sidebar-dropdown-container-collections">
+            <a class="sidebar-icon-link-drop sidebar-icon-link"><i
+                class="icon-star"></i></a>
+            <div class="sidebar-dropdown-menu">
+              <i class="icon-cross usable-icon mobile-close-btn"></i>
+              <div class="dropdown-menu-title">{'Collections'|translate}</div>
+              <ul class="album-dropdown-list">
+                {if !empty($blocks.mbUserCollection->data.collections)}
+                  {foreach from=$blocks.mbUserCollection->data.collections item=collection}
+                    <li>
+                      <div class="tag-item-row"><a href="{$collection.u_edit}">{$collection.name}</a></div>
+                    </li>
+                  {/foreach}
+                {else}
                   <li>
-                    <div class="tag-item-row"><a href="{$collection.url}">{$collection.name}</a></div>
+                    <div class="tag-item-row"><a>{'No collections'|translate}</a></div>
                   </li>
-                {/foreach}
-              {else}
-                <li>
-                  <div class="tag-item-row"><a>{'No collections'|translate}</a></div>
-                </li>
-              {/if}
-            </ul>
-          </div>
-        {else}
-          <a class="sidebar-icon-link-drop sidebar-icon-link"><i
-              class="icon-star"></i></a>
-          <div class="sidebar-dropdown-menu">
-            <i class="icon-cross usable-icon mobile-close-btn"></i>
-            <div class="dropdown-menu-title">{'Favorites'|translate}</div>
-            <ul class="album-dropdown-list">
-              {if isset($MACADAM_HEADER_FAVORITES) && !empty($MACADAM_HEADER_FAVORITES)}
-                {foreach from=$MACADAM_HEADER_FAVORITES item=fav}
-                  <li>
-                    <div class="tag-item-row"><a href="{$fav.URL}">{$fav.name}</a></div>
-                  </li>
-                {/foreach}
-              {else}
-                <li>
-                  <div class="tag-item-row"><a>{'No favorites'|translate}</a></div>
-                </li>
-              {/if}
-            </ul>
-          </div>
-        {/if}
-      </div>
+                {/if}
+              </ul>
+            </div>
+        </div>
+      {/if}
 
       {if isset($U_LOGOUT)}
         <div class="sidebar-dropdown-container">
@@ -336,15 +313,14 @@
                   </div>
                 </li>
               {/if}
-              {if isset($U_ADMIN)}
-                <li>
-                  <div class="tag-item-row"><a href="{$ROOT_URL}admin.php?page=photos_add">{'Add photos'|translate}</a>
-                  </div>
-                </li>
-                <li>
-                  <div class="tag-item-row"><a href="{$ROOT_URL}admin.php?page=batch_manager">{'Edit photos'|translate}</a>
-                  </div>
-                </li>
+              {if isset($blocks.mbMenu->data)}
+                {foreach from=$blocks.mbMenu->data key=menu_key item=menu_link}
+                  {if $menu_key == '' and is_array($menu_link)}
+                    <li>
+                      <div class="tag-item-row"><a href="{$menu_link.URL}">{$menu_link.NAME}</a></div>
+                    </li>
+                  {/if}
+                {/foreach}
               {/if}
             </ul>
             <div class="dropdown-menu-footer" style="justify-content: start; padding-top: 20px;">

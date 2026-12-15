@@ -146,7 +146,8 @@ a.sidebar-icon-link:hover i::before,
 
 .sidebar-icon-link-drop.active,
 .sidebar-icon-link-drop:hover,
-.sidebar-dropdown-container:hover .sidebar-icon-link-drop {
+.sidebar-dropdown-container:hover .sidebar-icon-link-drop,
+.sidebar-dropdown-container.is-open .sidebar-icon-link-drop {
   position: relative;
   color: var(--color-variable-4) !important;
   z-index: 1060;
@@ -157,7 +158,9 @@ a.sidebar-icon-link:hover i::before,
 .sidebar-icon-link-drop:hover::before,
 .sidebar-icon-link-drop:hover::after,
 .sidebar-dropdown-container:hover .sidebar-icon-link-drop::before,
-.sidebar-dropdown-container:hover .sidebar-icon-link-drop::after {
+.sidebar-dropdown-container:hover .sidebar-icon-link-drop::after,
+.sidebar-dropdown-container.is-open .sidebar-icon-link-drop::before,
+.sidebar-dropdown-container.is-open .sidebar-icon-link-drop::after {
   content: "";
   position: absolute;
   left: -20px;
@@ -168,13 +171,15 @@ a.sidebar-icon-link:hover i::before,
 
 .sidebar-icon-link-drop.active::before,
 .sidebar-icon-link-drop:hover::before,
-.sidebar-dropdown-container:hover .sidebar-icon-link-drop::before {
+.sidebar-dropdown-container:hover .sidebar-icon-link-drop::before,
+.sidebar-dropdown-container.is-open .sidebar-icon-link-drop::before {
   top: -21px;
 }
 
 .sidebar-icon-link-drop.active::after,
 .sidebar-icon-link-drop:hover::after,
-.sidebar-dropdown-container:hover .sidebar-icon-link-drop::after {
+.sidebar-dropdown-container:hover .sidebar-icon-link-drop::after,
+.sidebar-dropdown-container.is-open .sidebar-icon-link-drop::after {
   bottom: -17px;
 }
 
@@ -185,7 +190,8 @@ a.sidebar-icon-link:hover i::before,
   justify-content: center;
 }
 
-.sidebar-dropdown-container:hover::after {
+.sidebar-dropdown-container:hover::after,
+.sidebar-dropdown-container.is-open::after {
   content: "";
   position: absolute;
   right: -2px;
@@ -210,6 +216,7 @@ a.sidebar-icon-link:hover i::before,
   z-index: 1040;
   text-align: left;
   overflow: hidden;
+  bottom: 10px;
 }
 
 .sidebar-dropdown-menu.album-menu {
@@ -226,7 +233,7 @@ a.sidebar-icon-link:hover i::before,
   height: 100%;
 }
 
-.sidebar-dropdown-container:hover .sidebar-dropdown-menu {
+.sidebar-dropdown-container.is-open .sidebar-dropdown-menu {
   display: flex;
   flex-direction: column;
 }
