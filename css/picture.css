@@ -490,6 +490,15 @@ ul.macadam-info-list li#ratingInfo {
   margin: 0 0 10px;
 }
 
+.macadam-footer a {
+  color: var(--color-text-gray);
+  text-decoration: none;
+}
+
+.macadam-footer a:hover {
+  text-decoration: underline;
+}
+
 /* picture menu dropdown */
 
 .macadam-actions-zone {

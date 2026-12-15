@@ -10,9 +10,6 @@
   {define_derivative name='album_derivative_params' width=432 height=432 crop=true}
 
   {combine_script id='macadam.albums' load='footer' require='jquery' path='themes/macadamia/js/albums.js'}
-  {combine_script id='macadam.thumbnail-config' load='footer' path='themes/macadamia/js/thumbnail-config.js'}
-
-  <div class="loader" data-error-icon="{$ROOT_URL}{$themeconf.icon_dir}/errors_small.png"><img src="{$ROOT_URL}{$themeconf.img_dir}/ajax_loader.gif"></div>
 
   {function name=render_album_cards albums=$category_thumbnails depth=0 pwg=$pwg derivative_params=$derivative_params album_derivative_params=$album_derivative_params}
     {foreach from=$albums item=cat name=cat_loop}
@@ -34,25 +31,12 @@
         {assign var=extra_derivative_2 value=$pwg->derivative($derivative_params, $extra_images[1].src_image)}
       {/if}
 
-      {assign var=needs_loader value=false}
-      {if (isset($derivative) && !$derivative->is_cached())
-        || (isset($extra_derivative_1) && !$extra_derivative_1->is_cached())
-        || (isset($extra_derivative_2) && !$extra_derivative_2->is_cached())
-      }
-        {assign var=needs_loader value=true}
-      {/if}
-
-      {if $needs_loader}
-        {combine_script id='jquery.ajaxmanager' path='themes/default/js/plugins/jquery.ajaxmanager.js' load='footer'}
-        {combine_script id='thumbnails.loader' path='themes/default/js/thumbnails.loader.js' require='jquery.ajaxmanager' load='footer'}
-      {/if}
-
       <div class="macadam-album-card" data-id="{$cat.id}" data-parent="{$cat.id_UP|default:0}" {if $depth > 0}style="margin-left: {$depth * 55}px; width: calc(100% - {$depth * 55}px); background: var(--color-variable-5);" {/if}>
 
         <a href="{$cat.URL}" class="macadam-album-thumbs">
           <div class="main-thumb-container">
             {if isset($derivative)}
-              <img {if $derivative->is_cached()}src="{$derivative->get_url()}" {else}src="{$ROOT_URL}{$themeconf.icon_dir}/img_small.png" data-src="{$derivative->get_url()}" {/if} alt="{$cat.TN_ALT}"':' '|@strip_tags:false} - {'display this album'|@translate}" class="main-thumb">
+              <img src="{$derivative->get_url()}" loading="lazy" alt="{$cat.TN_ALT}"':' '|@strip_tags:false} - {'display this album'|@translate}" class="main-thumb">
               {else}
               <div class="no-thumb-placeholder"></div>
             {/if}
@@ -60,13 +44,13 @@
 
           <div class="sub-thumbs-container">
             {if isset($extra_derivative_1)}
-              <img {if $extra_derivative_1->is_cached()}src="{$extra_derivative_1->get_url()}" {else}src="{$ROOT_URL}{$themeconf.icon_dir}/img_small.png" data-src="{$extra_derivative_1->get_url()}" {/if} class="thumb-sub-block" alt="">
+              <img src="{$extra_derivative_1->get_url()}" loading="lazy" class="thumb-sub-block" alt="">
               {else}
               <div class="thumb-sub-block sub-orange"></div>
             {/if}
 
             {if isset($extra_derivative_2)}
-              <img {if $extra_derivative_2->is_cached()}src="{$extra_derivative_2->get_url()}" {else}src="{$ROOT_URL}{$themeconf.icon_dir}/img_small.png" data-src="{$extra_derivative_2->get_url()}" {/if} class="thumb-sub-block" alt="">
+              <img src="{$extra_derivative_2->get_url()}" loading="lazy" class="thumb-sub-block" alt="">
               {else}
               <div class="thumb-sub-block sub-beige"></div>
             {/if}

@@ -15,7 +15,7 @@
     <div class="macadam-breadcrumb-zone">
       <a href="{$U_HOME}"><i class="icon-home{if $TITLE|strstr:' / '} usable-icon{/if}"></i></a>
       <div id="breadcrumb">
-        {if isset($page.section) and $page.section == 'table_of_content'}
+        {if $BODY_ID == 'theTableOfContentPage'}
           <h2> / {'Table of content'|translate}</h2>
         {elseif $TITLE|strstr:' / '}
           <h2>

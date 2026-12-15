@@ -1,7 +1,7 @@
   </div>
 
   <footer class="macadam-footer">
-    <p>{'footer p'|translate}</p>
+    <p><a href="{$PHPWG_URL}">{'footer p'|translate}</a></p>
   </footer>
 
   {get_combined_scripts load='footer'}
