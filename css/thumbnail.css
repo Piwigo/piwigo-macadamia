@@ -175,7 +175,7 @@
   font-weight: 400;
   line-height: 100%;
   letter-spacing: 0;
-  color: var(--color-border-dark);
+  color: var(--color-title-dark);
   max-width: 1100px;
   margin: -30px auto 15px;
   text-align: start;

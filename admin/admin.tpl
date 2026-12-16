@@ -173,7 +173,7 @@
       <legend>{'Header options'|@translate}</legend>
       <ul>
         <li>
-          <span class="property">{'Banner height'|@translate}</span>
+          <span class="property">{'Homepage banner height'|@translate}</span>
           <div class="option-group">
             <label for="header_height_mode_pixels">
               <input type="radio" name="header_height_mode" value="pixels"

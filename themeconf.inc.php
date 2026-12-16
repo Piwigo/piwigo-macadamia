@@ -920,7 +920,7 @@ function macadam_redirect_calendar_to_latest_month()
  */
 function macadam_assign_layout()
 {
-  global $conf, $template, $user;
+  global $conf, $template, $user, $page;
 
   $options = isset($conf['macadam']) ? safe_unserialize($conf['macadam']) : array();
   $default_layout = (is_array($options) && isset($options['default_layout']))
@@ -965,9 +965,9 @@ SELECT i.id, i.path, i.representative_ext
     && $options['header_height_mode'] === 'fullscreen') ? 'fullscreen' : 'pixels';
   $header_height = isset($options['header_height']) ? intval($options['header_height']) : 250;
   $header_height = min(2000, max(100, $header_height));
-  $template->assign('MACADAM_HEADER_HEIGHT', $header_height_mode === 'fullscreen'
-    ? '100vh'
-    : $header_height . 'px');
+  $template->assign('MACADAM_HEADER_HEIGHT', !empty($page['is_homepage'])
+    ? ($header_height_mode === 'fullscreen' ? '100vh' : $header_height . 'px')
+    : '250px');
 }
 /**
  * Makes the Macadam helpers available in Smarty templates.

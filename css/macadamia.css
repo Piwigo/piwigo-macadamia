@@ -23,6 +23,7 @@
   --color-text-gray-deep: #3c3c3c;
   --color-text-medium: #777777;
   --color-border-dark: #c1c1c1;
+  --color-title-dark: #c1c1c1;
   --color-font-dark: #c1c1c1;
   --color-border: #cbd5e1;
   --color-border-light: #e2e8f0;
@@ -190,7 +191,7 @@ BODY {
 
 #breadcrumb h2 {
   font-family: "Open Sans", sans-serif;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 400;
   font-style: normal;
   line-height: 100%;
