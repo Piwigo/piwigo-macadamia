@@ -1,6 +1,4 @@
-{combine_script id='core.switchbox' load='async' require='jquery' path='themes/default/js/switchbox.js'}
 {combine_script id='macadam.index' load='footer' path='themes/macadamia/js/index.js'}
-{combine_script id='macadam.switchboxes' load='footer' path='themes/macadamia/js/switchboxes.js'}
 {combine_css path="themes/default/vendor/fontello/css/gallery-icon.css" order=-10}
 
 {if isset($errors) or isset($infos)}

@@ -75,15 +75,22 @@
     }
 
     if (dropdownTrigger && dropdownMenu) {
+      var dropdownCloseTimer;
+      dropdownContainer.addEventListener('mouseenter', function () {
+        window.clearTimeout(dropdownCloseTimer);
+        dropdownMenu.classList.add('show-menu');
+      });
       dropdownContainer.addEventListener('mouseleave', function () {
-        hideSwitchBoxes();
+        dropdownCloseTimer = window.setTimeout(function () {
+          dropdownMenu.classList.remove('show-menu');
+          hideSwitchBoxes();
+        }, 250);
       });
 
       dropdownTrigger.addEventListener('click', function (event) {
         event.preventDefault();
         event.stopPropagation();
-        var isVisible = dropdownMenu.classList.toggle('show-menu');
-        if (!isVisible) hideSwitchBoxes();
+        dropdownMenu.classList.add('show-menu');
       });
       document.addEventListener('click', function (event) {
         if (!dropdownMenu.contains(event.target) && !dropdownTrigger.contains(event.target)) {
@@ -93,15 +100,19 @@
       });
     }
 
-    document.querySelectorAll('.macadam-picture-container .has-switchbox > a, .macadam-picture-container .resettable-box > a').forEach(function (link) {
-      var switchBox = link.parentElement.querySelector('.switchBox');
+    document.querySelectorAll('.macadam-picture-container .has-switchbox, .macadam-picture-container .resettable-box').forEach(function (item) {
+      var switchBox = item.querySelector('.switchBox');
       if (!switchBox) return;
-      link.addEventListener('click', function (event) {
-        event.preventDefault();
-        event.stopPropagation();
-        var isVisible = switchBox.style.display === 'block';
+      var closeTimer;
+      item.addEventListener('mouseenter', function () {
+        window.clearTimeout(closeTimer);
         hideSwitchBoxes();
-        switchBox.style.display = isVisible ? 'none' : 'block';
+        switchBox.style.display = 'block';
+      });
+      item.addEventListener('mouseleave', function () {
+        closeTimer = window.setTimeout(function () {
+          switchBox.style.display = 'none';
+        }, 100);
       });
     });
 

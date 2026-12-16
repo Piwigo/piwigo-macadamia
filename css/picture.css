@@ -562,6 +562,10 @@ ul.macadam-info-list li#ratingInfo {
   display: none;
 }
 
+.macadam-dropdown-actions .dropdown-container > .album-dropdown-menu.show-menu {
+  display: block;
+}
+
 .macadam-dropdown-actions .dropdown-container:hover > .album-dropdown-menu {
   display: block;
 }
