@@ -6,7 +6,7 @@
     <div class="macadam-breadcrumb-zone">
       <div id="breadcrumb">
         <h2>
-          <a href="{$U_HOME}" class="sidebar-icon-link"><i class="icon-home"></i></a>
+          <a href="{$U_HOME}" class="sidebar-icon-link"><i class="iconmaca-home"></i></a>
           {$SECTION_TITLE}<span class="browsePathSeparator"> {$LEVEL_SEPARATOR} </span>{'Tags'|@translate}
         </h2>
 
@@ -22,29 +22,29 @@
     <div class="macadam-actions-zone">
       <ul>
         {if isset($MACADAM_POSTED_CALENDAR_URL)}
-          <li><a href="{$MACADAM_POSTED_CALENDAR_URL}"><i class="icon-calendar"></i></a>
+          <li><a href="{$MACADAM_POSTED_CALENDAR_URL}"><i class="iconmaca-calendar"></i></a>
           </li>
         {/if}
 
         <li>
           <a id="toggleLayoutLink" style="cursor: pointer;"><i
-              class="icon-grid"></i></a>
+              class="iconmaca-grid"></i></a>
         </li>
 
         {if isset($U_EDIT)}
           <li class="dropdown-container">
             <a href="#" class="js-album-dropdown-trigger"
               style="cursor: pointer; color: inherit;">
-              <i class="icon-wheel"></i>
+              <i class="iconmaca-wheel"></i>
             </a>
             <div class="album-dropdown-menu">
-              <i class="icon-arrow-left index"></i>
+              <i class="iconmaca-arrow-left index"></i>
               {if !empty($image_derivatives)}
                 <div class="dropdown-item-sizes">
                   {strip}
                     <a id="derivativeSwitchLink" class="dropdown-item option-with-submenu"
                       rel="nofollow">
-                      <i class="icon-photo-size"></i>
+                      <i class="iconmaca-photo-size"></i>
                       <span>{'Photo sizes'|@translate}</span>
                     </a>
                     <div id="derivativeSwitchBox" class="switchBox">
@@ -67,7 +67,7 @@
                 <div class="dropdown-item-sort">
                   <a id="sortOrderLink" class="dropdown-item gallery-icon-th-large"
                     rel="nofollow">
-                    <i class="icon-sort"></i> <span>{'Sort order'|@translate}</span>
+                    <i class="iconmaca-sort"></i> <span>{'Sort order'|@translate}</span>
                   </a>
                   <div id="sortOrderBox" class="switchBox">
                     <div class="switchBoxTitle">{'Sort order'|@translate}</div>
@@ -88,20 +88,20 @@
               {if isset($U_SLIDESHOW)}
                 <a href="{$U_SLIDESHOW}" class="dropdown-item btn-slideshow"
                   rel="nofollow">
-                  <i class="icon-play"></i>
+                  <i class="iconmaca-play"></i>
                   <span>{'slideshow'|@translate}</span>
                 </a>
               {/if}
 
               <a href="{$U_EDIT}" class="dropdown-item btn-edit-album">
-                <i class="icon-edit"></i>
+                <i class="iconmaca-edit"></i>
                 <span>{'Edit album'|@translate}</span>
               </a>
             </div>
           </li>
         {elseif isset($U_ADMIN)}
           <li><a href="{$U_ADMIN}" class="gallery-icon-cog"><i
-                class="icon-wheel"></i></a></li>
+                class="iconmaca-wheel"></i></a></li>
         {/if}
       </ul>
     </div>

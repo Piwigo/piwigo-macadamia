@@ -47,21 +47,21 @@
             </div>
 
             <div class="photo-actions-trigger">
-              <i class="icon-three-dot"></i>
+              <i class="iconmaca-three-dot"></i>
               <div class="pic-dropdown-menu">
                 <a href="#" class="dropdown-item btn-share-pic">
-                  <i class="icon-share"></i>
+                  <i class="iconmaca-share"></i>
                   <span style="width: unset;">{'Share picture'|@translate}</span>
                 </a>
                 {if isset($U_EDIT) && isset($thumbnail.id)}
                   <a href="{$ROOT_URL}admin.php?page=photo-{$thumbnail.id}" class="dropdown-item btn-edit-pic">
-                    <i class="icon-edit"></i>
+                    <i class="iconmaca-edit"></i>
                     <span style="width: unset;">{'Edit picture'|@translate}</span>
                   </a>
                 {/if}
                 {if isset($thumbnail.U_DOWNLOAD)}
                   <a href="{$thumbnail.U_DOWNLOAD}" class="dropdown-item btn-download-photos" rel="nofollow">
-                    <i class="icon-add-drive"></i>
+                    <i class="iconmaca-add-drive"></i>
                     <span style="width: unset;">{'Download the picture'|@translate}</span>
                   </a>
                 {/if}

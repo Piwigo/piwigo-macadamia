@@ -11,7 +11,7 @@
 <div id="content" class="content">
   <div class="macadam-index-bar">
     <div class="macadam-breadcrumb-zone">
-      <a href="{$U_HOME}"><i class="icon-home{if $TITLE|strstr:' / '} usable-icon{/if}"></i></a>
+      <a href="{$U_HOME}"><i class="iconmaca-home{if $TITLE|strstr:' / '} usable-icon{/if}"></i></a>
       <div id="breadcrumb">
         {if $BODY_ID == 'theTableOfContentPage'}
           <h2> / {'Table of content'|translate}</h2>
@@ -28,14 +28,14 @@
     <div class="macadam-actions-zone">
       <ul>
         {if isset($MACADAM_POSTED_CALENDAR_URL)}
-          <li><a href="{$MACADAM_POSTED_CALENDAR_URL}"><i class="icon-calendar"></i></a>
+          <li><a href="{$MACADAM_POSTED_CALENDAR_URL}"><i class="iconmaca-calendar"></i></a>
           </li>
         {/if}
 
         {if !empty($category_thumbnails)}
           <li>
             <a id="toggleLayoutLink" style="cursor: pointer;"><i
-                class="icon-grid"></i></a>
+                class="iconmaca-grid"></i></a>
           </li>
         {/if}
 
@@ -43,23 +43,23 @@
           <li class="dropdown-container">
             <a href="#" class="js-album-dropdown-trigger"
               style="cursor: pointer; color: inherit;">
-              <i class="icon-wheel"></i>
+              <i class="iconmaca-wheel"></i>
             </a>
             <div class="album-dropdown-menu">
-              <i class="icon-arrow-left index"></i>
+              <i class="iconmaca-arrow-left index"></i>
               {if !empty($image_derivatives)}
                 <div class="dropdown-item-sizes macadam-derivative-switch">
                   {strip}
                     <a id="derivativeSwitchLink" class="dropdown-item option-with-submenu"
                       rel="nofollow">
 
-                      <i class="icon-photo-size"></i>
+                      <i class="iconmaca-photo-size"></i>
                       <span>{'Photo sizes'|@translate}</span>
                     </a>
                     <div id="derivativeSwitchBox" class="switchBox">
                       {foreach from=$image_derivatives item=image_derivative name=loop}
                         {if $image_derivative.SELECTED}
-                          <span><i class=" icon-circled-true"></i>{$image_derivative.DISPLAY}</span>
+                          <span><i class=" iconmaca-circled-true"></i>{$image_derivative.DISPLAY}</span>
                         {else}
                           <a href="{$image_derivative.URL}" rel="nofollow">{$image_derivative.DISPLAY}</a>
                         {/if}
@@ -73,8 +73,8 @@
               {if !empty($image_orders)}
                 <div class="dropdown-item-sort">
                   <a id="sortOrderLink" class="dropdown-item gallery-icon-th-large" rel="nofollow" style="padding: 8px 10px;">
-                    <i class="icon-arrow-left sort-order-arrow"></i>
-                    <i class="icon-lines"></i> <span>{'Sort order'|@translate}</span>
+                    <i class="iconmaca-arrow-left sort-order-arrow"></i>
+                    <i class="iconmaca-lines"></i> <span>{'Sort order'|@translate}</span>
                   </a>
                   <div id="sortOrderBox" class="switchBox">
                     <div class="switchBoxTitle">{'Sort order'|@translate}</div>
@@ -82,12 +82,12 @@
                       {if !$smarty.foreach.loop.first}<br>{/if}
                       {if $image_order.SELECTED}
                         <span class="sort-order-option selected">
-                          <span class="sort-order-icon"><i class="icon-circled-true"></i></span>{$image_order.DISPLAY}
+                          <span class="sort-order-icon"><i class="iconmaca-circled-true"></i></span>{$image_order.DISPLAY}
                         </span>
                       {else}
                         <a href="{$image_order.URL}" rel="nofollow">
                           <span class="sort-order-option">
-                            <span class="sort-order-icon" aria-hidden="true"><i class="icon-circled-true"></i></span>{$image_order.DISPLAY}
+                            <span class="sort-order-icon" aria-hidden="true"><i class="iconmaca-circled-true"></i></span>{$image_order.DISPLAY}
                           </span>
                         </a>
                       {/if}
@@ -100,14 +100,14 @@
               {if isset($U_SLIDESHOW)}
                 <a href="{$U_SLIDESHOW}" class="dropdown-item btn-slideshow"
                   rel="nofollow">
-                  <i class="icon-play"></i>
+                  <i class="iconmaca-play"></i>
                   <span>{'slideshow'|@translate}</span>
                 </a>
               {/if}
 
               {if !empty($U_EDIT)}
                 <a href="{$U_EDIT}" class="dropdown-item btn-edit-album">
-                  <i class="icon-edit"></i>
+                  <i class="iconmaca-edit"></i>
                   <span>{'Edit album'|@translate}</span>
                 </a>
               {/if}
@@ -141,7 +141,7 @@
   {* {if !isset($SEARCH_ID) and !isset($tag) and !isset($page.section)}
     <div class="table-of-content-container">
       <a href="{$ROOT_URL}index.php?/table_of_content" class="btn-table-of-content">
-        <i class="icon-structure"></i>
+        <i class="iconmaca-structure"></i>
         {'Table of content'|translate}
       </a>
     </div>

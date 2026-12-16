@@ -13,8 +13,8 @@
     function applyLayout(value) {
       var isGrid = value === 'grid';
       if (icon) {
-        icon.classList.toggle('icon-lines', isGrid);
-        icon.classList.toggle('icon-grid', !isGrid);
+        icon.classList.toggle('iconmaca-lines', isGrid);
+        icon.classList.toggle('iconmaca-grid', !isGrid);
       }
       if (container) {
         container.classList.toggle('view-grid', isGrid);

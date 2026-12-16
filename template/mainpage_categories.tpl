@@ -73,22 +73,22 @@
 
             {if $SHAREALBUM_ACTIVE or isset($U_ADMIN)}
               <div class="album-actions-trigger">
-                <i class="icon-three-dot"></i>
+                <i class="iconmaca-three-dot"></i>
 
                 <div class="album-dropdown-menu">
                   {if $SHAREALBUM_ACTIVE}
                     <a href="#" class="dropdown-item btn-share-album" data-has-link="{if isset($SHAREALBUM_LINKS[$cat.id])}true{else}false{/if}" data-share-url="{if isset($SHAREALBUM_LINKS[$cat.id])}{$SHAREALBUM_LINKS[$cat.id]}{/if}">
-                      <i class="icon-share"></i>
+                      <i class="iconmaca-share"></i>
                       <span>{'Share album'|@translate}</span>
                     </a>
                   {/if}
                   {if isset($U_ADMIN)}
                     <a href="{$ROOT_URL}admin.php?page=album-{$cat.id}" class="dropdown-item btn-edit-album">
-                      <i class="icon-edit"></i>
+                      <i class="iconmaca-edit"></i>
                       <span>{'Edit album'|@translate}</span>
                     </a>
                     <a href="{$ROOT_URL}admin.php?page=photos_add&amp;album={$cat.id}" class="dropdown-item btn-add-photos">
-                      <i class="icon-add"></i>
+                      <i class="iconmaca-add"></i>
                       <span>{'Add photos to the album'|@translate}</span>
                     </a>
                   {/if}
@@ -108,7 +108,7 @@
           {if isset($cat.count_categories) and $cat.count_categories > 0}
             <div class="album-footer-icon">
               <a href="{$cat.URL}" class="album-sub-toggle">
-                <i class="icon-arrow-down"></i>
+                <i class="iconmaca-arrow-down"></i>
               </a>
             </div>
           {/if}

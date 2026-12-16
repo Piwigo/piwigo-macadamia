@@ -2,11 +2,11 @@
   <nav class="macadam-pagination">
     {if isset($navbar.URL_PREV)}
       <a class="macadam-pagination-button" href="{$navbar.URL_PREV}" rel="prev">
-        <i class="icon-arrow-left"></i>{'Previous abbreviation'|@translate}
+        <i class="iconmaca-arrow-left"></i>{'Previous abbreviation'|@translate}
       </a>
     {else}
       <span class="macadam-pagination-button is-disabled" aria-disabled="true">
-        <i class="icon-arrow-left"></i>{'Previous abbreviation'|@translate}
+        <i class="iconmaca-arrow-left"></i>{'Previous abbreviation'|@translate}
       </span>
     {/if}
 
@@ -23,11 +23,11 @@
 
     {if isset($navbar.URL_NEXT)}
       <a class="macadam-pagination-button" href="{$navbar.URL_NEXT}" rel="next">
-        {'Next abbreviation'|@translate}<i class="icon-arrow-right"></i>
+        {'Next abbreviation'|@translate}<i class="iconmaca-arrow-right"></i>
       </a>
     {else}
       <span class="macadam-pagination-button is-disabled" aria-disabled="true">
-        {'Next abbreviation'|@translate}<i class="icon-arrow-right"></i>
+        {'Next abbreviation'|@translate}<i class="iconmaca-arrow-right"></i>
       </span>
     {/if}
   </nav>

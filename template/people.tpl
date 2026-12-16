@@ -9,7 +9,7 @@
     <div class="macadam-breadcrumb-zone">
       <div id="breadcrumb">
         <h2>
-          <a href="{$U_HOME}" class="sidebar-icon-link"><i class="icon-home"></i></a>
+          <a href="{$U_HOME}" class="sidebar-icon-link"><i class="iconmaca-home"></i></a>
           <span class="browsePathSeparator"> {$LEVEL_SEPARATOR} </span>{'People'|@translate}
         </h2>
       </div>
@@ -21,13 +21,13 @@
           <li class="dropdown-container">
             <a href="#" class="js-album-dropdown-trigger"
               style="cursor: pointer; color: inherit;">
-              <i class="icon-wheel"></i>
+              <i class="iconmaca-wheel"></i>
             </a>
             <div class="album-dropdown-menu">
               <div class="dropdown-item-sort">
                 <a id="sortOrderLink" class="dropdown-item gallery-icon-th-large" rel="nofollow" style="padding: 8px 10px;">
-                  <i class="icon-arrow-left sort-order-arrow"></i>
-                  <i class="icon-lines"></i> <span>{'Sort order'|@translate}</span>
+                  <i class="iconmaca-arrow-left sort-order-arrow"></i>
+                  <i class="iconmaca-lines"></i> <span>{'Sort order'|@translate}</span>
                 </a>
                 <div id="sortOrderBox" class="switchBox">
                   <div class="switchBoxTitle">{'Sort order'|@translate}</div>
@@ -35,12 +35,12 @@
                     {if !$smarty.foreach.loop.first}<br>{/if}
                     {if $people_order.SELECTED}
                       <span class="sort-order-option selected">
-                        <span class="sort-order-icon"><i class="icon-circled-true"></i></span>{$people_order.DISPLAY}
+                        <span class="sort-order-icon"><i class="iconmaca-circled-true"></i></span>{$people_order.DISPLAY}
                       </span>
                     {else}
                       <a href="{$people_order.URL}" rel="nofollow">
                         <span class="sort-order-option">
-                          <span class="sort-order-icon" aria-hidden="true"><i class="icon-circled-true"></i></span>{$people_order.DISPLAY}
+                          <span class="sort-order-icon" aria-hidden="true"><i class="iconmaca-circled-true"></i></span>{$people_order.DISPLAY}
                         </span>
                       </a>
                     {/if}

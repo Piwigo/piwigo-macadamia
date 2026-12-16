@@ -340,12 +340,12 @@ ul.macadam-info-list li i {
   color: var(--color-text-muted);
 }
 
-ul.macadam-info-list li i.icon-eye {
+ul.macadam-info-list li i.iconmaca-eye {
   font-size: 13px;
   margin-right: 12px;
 }
 
-ul.macadam-info-list li i.icon-folder {
+ul.macadam-info-list li i.iconmaca-folder {
   font-size: 13px;
   margin-right: 11px;
   margin-left: 2px;

@@ -23,7 +23,7 @@
       interactiveRatingStars.forEach(function (star, index) {
         var starRating = index + 1;
         var icon = star.querySelector('i');
-        var className = starRating <= rating ? 'icon-star-1' : 'icon-star-empty';
+        var className = starRating <= rating ? 'iconmaca-star-1' : 'iconmaca-star-empty';
         icon.className = className;
       });
     }

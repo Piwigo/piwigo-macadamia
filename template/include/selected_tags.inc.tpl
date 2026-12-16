@@ -15,7 +15,7 @@
 
   {if !$smarty.foreach.selected_tags.last}
     <span class="tag-separator-plus">
-      <i class="icon-plus"></i>
+      <i class="iconmaca-plus"></i>
     </span>
   {/if}
 

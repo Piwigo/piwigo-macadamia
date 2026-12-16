@@ -1,5 +1,5 @@
 @font-face {
-  font-family: 'fontello';
+  font-family: 'macadamia-icons';
   src: url('../font/fontello.eot?18531902');
   src: url('../font/fontello.eot?18531902#iefix') format('embedded-opentype'),
        url('../font/fontello.woff2?18531902') format('woff2'),
@@ -14,13 +14,13 @@
 /*
 @media screen and (-webkit-min-device-pixel-ratio:0) {
   @font-face {
-    font-family: 'fontello';
+    font-family: 'macadamia-icons';
     src: url('../font/fontello.svg?18531902#fontello') format('svg');
   }
 }
 */
 [class^="iconmaca-"]:before, [class*=" iconmaca-"]:before {
-  font-family: "fontello";
+  font-family: "macadamia-icons";
   font-style: normal;
   font-weight: normal;
   speak: never;

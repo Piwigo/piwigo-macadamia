@@ -88,19 +88,19 @@
   <nav class="macadam-sidebar-nav">
     <div class="mobile-menu-overlay"></div>
     <div class="sidebar-menu-links">
-      <a href="{$U_HOME}" class="sidebar-icon-link"><i class="icon-home"></i></a>
+      <a href="{$U_HOME}" class="sidebar-icon-link"><i class="iconmaca-home"></i></a>
       <a href="{$ROOT_URL}search.php" class="sidebar-icon-link"><i
-          class="icon-lens"></i></a>
+          class="iconmaca-lens"></i></a>
 
       {* Dropdown container for Albums *}
       <div class="sidebar-dropdown-container sidebar-dropdown-container-album">
-        <a href="#" class="sidebar-icon-link sidebar-icon-link-drop"><i class="icon-structure"></i></a>
+        <a href="#" class="sidebar-icon-link sidebar-icon-link-drop"><i class="iconmaca-structure"></i></a>
 
         <div class="sidebar-dropdown-menu album-menu">
-          <i class="icon-cross usable-icon mobile-close-btn"></i>
+          <i class="iconmaca-cross usable-icon mobile-close-btn"></i>
           <div class="dropdown-menu-title menu-title-album-w-toc">{'Albums'|translate}
             <a href="{$ROOT_URL}index.php?/table_of_content" class="btn-table-of-content">
-              <i class="icon-enter-fullscreen"></i>
+              <i class="iconmaca-enter-fullscreen"></i>
             </a>
           </div>
           <ul class="album-dropdown-list">
@@ -112,19 +112,19 @@
                   <li{if !empty($album.sub_albums)} class="has-sub-albums" {/if}>
                     <div class="album-item-row" style="padding-left: {$depth * 30 + 20}px;">
                       {if !empty($album.sub_albums)}
-                        <span class="album-toggle"><i class="icon-arrow-right"></i></span>
+                        <span class="album-toggle"><i class="iconmaca-arrow-right"></i></span>
                       {else}
-                        <span class="album-toggle-disabled"><i class="icon-arrow-right"></i></span>
+                        <span class="album-toggle-disabled"><i class="iconmaca-arrow-right"></i></span>
                       {/if}
                       <a href="{$album.URL}">{$album.name}</a>
                       <div class="album-counts">
                         {if $album.count_images > 0}
                           <span class="album-count">{$album.count_images}<i
-                              class="icon-picture"></i></span>
+                              class="iconmaca-picture"></i></span>
                         {/if}
                         {if $album.count_categories > 0}
                           <span class="album-count">{$album.count_categories}<i
-                              class="icon-folder"></i></span>
+                              class="iconmaca-folder"></i></span>
                         {/if}
                       </div>
                     </div>
@@ -150,9 +150,9 @@
             <div class="dropdown-menu-footer">
               <div class="album-item-row" style="gap: 35px;">
                 <span class="">{$MACADAM_TOTAL_ALBUMS} <i
-                    class="icon-folder"></i></span>
+                    class="iconmaca-folder"></i></span>
                 <span class="">{$MACADAM_TOTAL_IMAGES} <i
-                    class="icon-picture"></i></span>
+                    class="iconmaca-picture"></i></span>
               </div>
             </div>
           {/if}
@@ -162,10 +162,10 @@
       {* Dropdown container for Explore *}
       <div class="sidebar-dropdown-container">
         <a class="sidebar-icon-link sidebar-icon-link-drop">
-          <i class="icon-compas-icon"></i>
+          <i class="iconmaca-compas-icon"></i>
         </a>
         <div class="sidebar-dropdown-menu">
-          <i class="icon-cross usable-icon mobile-close-btn"></i>
+          <i class="iconmaca-cross usable-icon mobile-close-btn"></i>
           <div class="dropdown-menu-title">{'Explore'|translate}</div>
           <ul class="album-dropdown-list">
             {if isset($blocks.mbSpecials)}
@@ -238,9 +238,9 @@
       {* Dropdown container for Tags *}
       <div class="sidebar-dropdown-container sidebar-dropdown-container-tags">
         <a class="sidebar-icon-link sidebar-icon-link-drop"><i
-            class="icon-tags"></i></a>
+            class="iconmaca-tags"></i></a>
         <div class="sidebar-dropdown-menu">
-          <i class="icon-cross usable-icon mobile-close-btn"></i>
+          <i class="iconmaca-cross usable-icon mobile-close-btn"></i>
           <div class="dropdown-menu-title">{'Tags'|translate}</div>
           <ul class="album-dropdown-list">
             {if isset($MACADAM_HEADER_TAGS) && !empty($MACADAM_HEADER_TAGS)}
@@ -262,9 +262,9 @@
       {if isset($blocks.mbUserCollection)}
         <div class="sidebar-dropdown-container sidebar-dropdown-container-collections">
             <a class="sidebar-icon-link-drop sidebar-icon-link"><i
-                class="icon-star"></i></a>
+                class="iconmaca-star"></i></a>
             <div class="sidebar-dropdown-menu">
-              <i class="icon-cross usable-icon mobile-close-btn"></i>
+              <i class="iconmaca-cross usable-icon mobile-close-btn"></i>
               <div class="dropdown-menu-title">{'Collections'|translate}</div>
               <ul class="album-dropdown-list">
                 {if !empty($blocks.mbUserCollection->data.collections)}
@@ -285,9 +285,9 @@
 
       {if isset($U_LOGOUT)}
         <div class="sidebar-dropdown-container">
-          <a href="#" class="sidebar-icon-link sidebar-icon-link-drop"><i class="icon-person"></i></a>
+          <a href="#" class="sidebar-icon-link sidebar-icon-link-drop"><i class="iconmaca-person"></i></a>
           <div class="sidebar-dropdown-menu">
-            <i class="icon-cross usable-icon mobile-close-btn"></i>
+            <i class="iconmaca-cross usable-icon mobile-close-btn"></i>
             <div class="dropdown-menu-title">{'Account'|translate}</div>
             <ul class="album-dropdown-list">
               {if isset($U_ADMIN)}
@@ -333,7 +333,7 @@
         </div>
       {else}
         <a href="{if isset($U_LOGIN_REGISTER)}{$U_LOGIN_REGISTER}{else}{$ROOT_URL}identification.php{/if}"
-          class="sidebar-icon-link"><i class="icon-person"></i></a>
+          class="sidebar-icon-link"><i class="iconmaca-person"></i></a>
       {/if}
     </div>
 
@@ -352,7 +352,7 @@
 
         <div class="macadam-header-search">
           <form action="{$ROOT_URL}search.php" method="get">
-            <i class="search-icon icon-lens"></i>
+            <i class="search-icon iconmaca-lens"></i>
             <input type="text" name="q" placeholder="Search" autocomplete="off">
           </form>
 

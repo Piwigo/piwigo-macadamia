@@ -22,7 +22,7 @@
         <div class="macadam-breadcrumb-zone">
           <div id="breadcrumb">
             <h2>
-              <a href="{$U_HOME}" class="sidebar-icon-link"><i class="icon-home"></i></a>
+              <a href="{$U_HOME}" class="sidebar-icon-link"><i class="iconmaca-home"></i></a>
               <span class="intermediate-album">{$SECTION_TITLE|regex_replace:'#^<a[^>]*>.*?</a>\s*/\s*#':''}</span><span class="browsePathSeparator">
                 {$LEVEL_SEPARATOR} </span><span class="breadcrumb-current-tittle">{$current.TITLE}</span>
             </h2>
@@ -32,13 +32,13 @@
           <div class="macadam-dropdown-actions">
 
             <span class="fullscreen-icon-container" id="macadam-fullscreen-toggle">
-              <i class="icon-enter-fullscreen"></i>
+              <i class="iconmaca-enter-fullscreen"></i>
             </span>
 
             <div class="dropdown-container">
               <a href="#" class="js-picture-dropdown-trigger"
                 style="cursor: pointer; color: inherit;">
-                <i class="icon-wheel"></i>
+                <i class="iconmaca-wheel"></i>
               </a>
 
               <div class="album-dropdown-menu">
@@ -49,14 +49,14 @@
                   {/if}
                 {/foreach}
                 {if $real_derivatives_count > 1}
-                <i class="icon-arrow-left index"></i>
+                <i class="iconmaca-arrow-left index"></i>
 
 
 
                 <li class="dropdown-item has-switchbox">
                   {strip}
                     <a id="derivativeSwitchLink" title="{'Photo sizes'|@translate}" rel="nofollow">
-                      <i class="icon-photo-size"></i> {'Photo sizes'|@translate}
+                      <i class="iconmaca-photo-size"></i> {'Photo sizes'|@translate}
                     </a>
                     <div id="derivativeSwitchBox" class="switchBox">
                       {foreach from=$current.unique_derivatives item=derivative key=derivative_type}
@@ -64,7 +64,7 @@
                         {assign var='derivative_size' value=$derivative->get_size()}
                         <span class="switchCheck" id="derivativeChecked{$derivative->get_type()}"
                           {if $derivative->get_type() ne $current.selected_derivative->get_type()} style="visibility:hidden"
-                          {/if}><i class="icon-circled-true"></i></span>
+                          {/if}><i class="iconmaca-circled-true"></i></span>
                         <a href="#" class="macadam-derivative-link"
                           data-url="{$derivative->get_url()|escape:'html'}"
                           data-save="{$derivative_type|escape:'html'}"
@@ -84,7 +84,7 @@
                 {if isset($U_METADATA)}
                   <li class="dropdown-item">
                     <a href="{$U_METADATA}" rel="nofollow">
-                      <i class="icon-db"></i> {'Show metadatas'|@translate}
+                      <i class="iconmaca-db"></i> {'Show metadatas'|@translate}
                     </a>
                   </li>
                 {/if}
@@ -94,7 +94,7 @@
                     {strip}
                       <a id="downloadSwitchLink" href="{$current.U_DOWNLOAD}"
                         rel="nofollow">
-                        <i class="icon-add-drive"></i> {'Download'|@translate}
+                        <i class="iconmaca-add-drive"></i> {'Download'|@translate}
                       </a>
                       {if !empty($current.formats)}
 
@@ -116,7 +116,7 @@
                   <li class="dropdown-item">
                     <a href="{$favorite.U_FAVORITE}"
                       rel="nofollow">
-                      <i class="icon-heart"></i>
+                      <i class="iconmaca-heart"></i>
                       {if $favorite.IS_FAVORITE}{'Delete from favorites'|@translate}{else}{'Add to favorites'|@translate}{/if}
                     </a>
                   </li>
@@ -125,7 +125,7 @@
                 {if isset($U_SET_AS_REPRESENTATIVE)}
                   <li class="dropdown-item">
                     <a id="cmdSetRepresentative" href="{$U_SET_AS_REPRESENTATIVE}" rel="nofollow">
-                      <i class="icon-pin"></i> {'Choose as thumbnail'|@translate}
+                      <i class="iconmaca-pin"></i> {'Choose as thumbnail'|@translate}
                     </a>
                   </li>
                 {/if}
@@ -134,7 +134,7 @@
 
                   <li class="dropdown-item">
                     <a href="{$U_CADDIE}" class="js-add-to-caddie" data-image-id="{$current.id}" rel="nofollow">
-                      <i class="icon-banner"></i> {'Add to my selection'|@translate}
+                      <i class="iconmaca-banner"></i> {'Add to my selection'|@translate}
                     </a>
                   </li>
                 {/if}
@@ -142,7 +142,7 @@
                 {if isset($U_PHOTO_ADMIN)}
                   <li class="dropdown-item admin-edit-link">
                     <a id="cmdEditPhoto" href="{$U_PHOTO_ADMIN}" rel="nofollow">
-                      <i class="icon-edit"></i> {'Edit picture'|@translate}
+                      <i class="iconmaca-edit"></i> {'Edit picture'|@translate}
                     </a>
                   </li>
                 {/if}
@@ -165,16 +165,16 @@
 
       <div class="macadam-main-photo-stage">
         <button id="macadam-fullscreen-close-btn">
-          <i class="icon-exit-fullscreen"></i>
+          <i class="iconmaca-exit-fullscreen"></i>
           <span>ESC</span>
         </button>
 
         {if isset($previous)}
           <a class="macadam-nav-arrow arrow-left" href="{$previous.U_IMG}">
-            <i class="icon-arrow-left"></i>
+            <i class="iconmaca-arrow-left"></i>
           </a>
         {else}
-          <div class="macadam-nav-arrow arrow-left disabled"><i class="icon-arrow-left"></i></div>
+          <div class="macadam-nav-arrow arrow-left disabled"><i class="iconmaca-arrow-left"></i></div>
         {/if}
 
         <div class="macadam-photo-display">
@@ -188,10 +188,10 @@
 
         {if isset($next)}
           <a class="macadam-nav-arrow arrow-right" href="{$next.U_IMG}">
-            <i class="icon-arrow-right"></i>
+            <i class="iconmaca-arrow-right"></i>
           </a>
         {else}
-          <div class="macadam-nav-arrow arrow-right disabled"><i class="icon-arrow-right"></i></div>
+          <div class="macadam-nav-arrow arrow-right disabled"><i class="iconmaca-arrow-right"></i></div>
         {/if}
       </div>
 
@@ -219,8 +219,8 @@
     <aside class="macadam-picture-sidebar">
       {if isset($COMMENT_COUNT)}
         <div class="sidebar-tabs">
-          <button class="tab-btn active" id="tabInfoLink"><i class="icon-i"></i></button>
-          <button class="tab-btn" id="tabCommentsLink"><i class="icon-discuss"></i>
+          <button class="tab-btn active" id="tabInfoLink"><i class="iconmaca-i"></i></button>
+          <button class="tab-btn" id="tabCommentsLink"><i class="iconmaca-discuss"></i>
             ({$COMMENT_COUNT})
           </button>
         </div>
@@ -239,7 +239,7 @@
           {if ($display_info.tags and isset($related_tags))}
             <div class="sidebar-section-tags">
               <div class="tag-badges-container">
-                <i class="icon-tags"></i>
+                <i class="iconmaca-tags"></i>
                 {foreach from=$related_tags item=tag}
                   <a href="{$tag.URL}" class="macadam-tag-badge">{$tag.name}</a>
                 {/foreach}
@@ -251,7 +251,7 @@
             {combine_css path="themes/default/css/people.css"}
             {combine_script id='picture_people' load='footer' require='jquery' path='themes/default/js/picture_people.js'}
             <div class="sidebar-section-people">
-              <i class="icon-person"></i>
+              <i class="iconmaca-person"></i>
               <div class="people-avatars">
                 {foreach from=$related_people item=person}
                   <div class="people-person"{if isset($person.face)} data-name="{$person.name|escape:html}" data-box="{$person.box_x1},{$person.box_y1},{$person.box_x2},{$person.box_y2}" data-width="{$person.image_width}"{/if}>
@@ -275,38 +275,38 @@
             <ul class="macadam-info-list">
               {if $display_info.created_on and isset($INFO_CREATION_DATE)}
                 <li>
-                  <i class="icon-calendar"></i>
+                  <i class="iconmaca-calendar"></i>
                   <span class="info-value">{$INFO_CREATION_DATE}</span>
                 </li>
               {/if}
               {if $display_info.posted_on}
                 <li>
-                  <i class="icon-add-calendar"></i>
+                  <i class="iconmaca-add-calendar"></i>
                   <span class="info-value">{$INFO_POSTED_DATE}</span>
                 </li>
               {/if}
               {if $display_info.filesize and isset($INFO_FILESIZE)}
                 <li>
-                  <i class="icon-db"></i>
+                  <i class="iconmaca-db"></i>
                   <span class="info-value">{$INFO_FILESIZE}</span>
                 </li>
               {/if}
               {if $display_info.author and isset($INFO_AUTHOR)}
                 <li>
-                  <i class="icon-person"></i>
+                  <i class="iconmaca-person"></i>
                   <span class="info-value">{$INFO_AUTHOR}</span>
                 </li>
               {/if}
               {if $display_info.visits}
                 <li>
-                  <i class="icon-eye"></i>
+                  <i class="iconmaca-eye"></i>
                   <span class="info-value">{$INFO_VISITS}</span>
                 </li>
               {/if}
               {if $display_info.rating_score and isset($rate_summary)}
                 <li id="ratingInfo">
-                  <i class="icon-star"></i>
-                  <span class="info-value">
+                  <i class="iconmaca-star"></i>
+                  <span class="info-value" style="margin-left: 4px;">
                     {if $rate_summary.count}
                       <span id="ratingScore">{$rate_summary.score}/5</span>
                     {else}
@@ -315,7 +315,7 @@
                   </span>
                   {if isset($rating)}
                     <span class="open-rating-form" id="openRatingForm">
-                      {if isset($rating.USER_RATE)}<i class="icon-edit"></i> {'Update your rating'|@translate}{else}<i class="icon-add"></i> {'Rate this photo'|@translate}{/if}
+                      {if isset($rating.USER_RATE)}<i class="iconmaca-edit"></i> {'Update your rating'|@translate}{else}<i class="iconmaca-add"></i> {'Rate this photo'|@translate}{/if}
                     </span>
                     
                     <form action="{$rating.F_ACTION}" method="post" id="interactiveRateForm" class="interactive-rating-form"
@@ -324,13 +324,13 @@
                       <div class="interactive-rating-stars" role="radiogroup" aria-label="{'Rate this photo'|@translate}">
                         {for $star=1 to 5}
                           <button type="button" class="interactive-rating-star" data-rating="{$star}" aria-label="{$star}/5">
-                            <i class="icon-star-empty" aria-hidden="true"></i>
+                            <i class="iconmaca-star-empty" aria-hidden="true"></i>
                           </button>
                         {/for}
                       </div>
                       <div class="interactive-rating-actions">
-                        <button type="submit" class="interactive-rating-submit"><i class="icon-circled-true"></i></button>
-                        <button type="button" class="interactive-rating-close"><i class="icon-cross"></i></button>
+                        <button type="submit" class="interactive-rating-submit"><i class="iconmaca-circled-true"></i></button>
+                        <button type="button" class="interactive-rating-close"><i class="iconmaca-cross"></i></button>
                       </div>
                     </form>
                   {/if}
@@ -338,14 +338,14 @@
               {/if}
               {if $display_info.file and isset($display_info.file)}
                 <li>
-                  <i class="icon-folded-picture"></i>
+                  <i class="iconmaca-folded-picture"></i>
                   <span class="info-value">{$INFO_FILE}</span>
                 </li>
               {/if}
               {if $display_info.categories and isset($related_categories)}
                 {foreach from=$related_categories item=cat}
                   <li>
-                    <i class="icon-folder"></i>
+                    <i class="iconmaca-folder"></i>
                     <span class="info-value">{$cat}</span>
                   </li>
                 {/foreach}
@@ -361,7 +361,7 @@
                 style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
                 <h3 style="margin: 0;">{$COMMENT_COUNT|@translate_dec:'%d comment':'%d comments'}</h3>
                 {if isset($comment_add)}
-                  <button type="button" id="toggle-comment-form" class="icon-plus comment-toggle-button"
+                  <button type="button" id="toggle-comment-form" class="iconmaca-plus comment-toggle-button"
                     aria-label="Add a comment"></button>
                 {/if}
               </div>

@@ -20,17 +20,17 @@
       {if $MACADAM_CALENDAR_ANNUAL_ACTIVE}
         {if isset($MACADAM_CALENDAR_PREVIOUS_YEAR_URL)}
           <a class="cal-nav-arrow" href="{$MACADAM_CALENDAR_PREVIOUS_YEAR_URL|escape}"
-            aria-label="{'Previous'|translate} {$MACADAM_CALENDAR_PREVIOUS_YEAR|escape}"><i class="icon-arrow-left"></i></a>
+            aria-label="{'Previous'|translate} {$MACADAM_CALENDAR_PREVIOUS_YEAR|escape}"><i class="iconmaca-arrow-left"></i></a>
         {else}
-          <a class="cal-nav-arrow"><i class="icon-arrow-left disabled"></i></a>
+          <a class="cal-nav-arrow"><i class="iconmaca-arrow-left disabled"></i></a>
         {/if}
       {else}
         {foreach from=$chronology_navigation_bars item=bar}
           {if isset($bar.previous)}
             <a class="cal-nav-arrow" href="{$bar.previous.URL}"
-              aria-label="{$bar.previous.LABEL|escape}"><i class="icon-arrow-left"></i></a>
+              aria-label="{$bar.previous.LABEL|escape}"><i class="iconmaca-arrow-left"></i></a>
           {else}
-            <a class="cal-nav-arrow"><i class="icon-arrow-left disabled"></i></a>
+            <a class="cal-nav-arrow"><i class="iconmaca-arrow-left disabled"></i></a>
           {/if}
         {/foreach}
       {/if}
@@ -40,7 +40,7 @@
             <button type="button" class="cal-month-menu" aria-expanded="false"
               aria-controls="cal-month-popover">
               {$MACADAM_CALENDAR_MONTH|escape}
-              <span class="cal-caret" aria-hidden="true"><i class="icon-arrow-down"></i></span>
+              <span class="cal-caret" aria-hidden="true"><i class="iconmaca-arrow-down"></i></span>
             </button>
             <div class="cal-date-popover cal-month-popover" id="cal-month-popover" hidden>
               <div class="cal-date-options">
@@ -65,7 +65,7 @@
           <button type="button" class="cal-year-menu" aria-expanded="false"
             aria-controls="cal-year-popover">
             {$MACADAM_CALENDAR_YEAR|escape}
-            <span class="cal-caret" aria-hidden="true"><i class="icon-arrow-down"></i></span>
+            <span class="cal-caret" aria-hidden="true"><i class="iconmaca-arrow-down"></i></span>
           </button>
           <div class="cal-date-popover cal-year-popover" id="cal-year-popover" hidden>
             <div class="cal-date-options">
@@ -89,17 +89,17 @@
       {if $MACADAM_CALENDAR_ANNUAL_ACTIVE}
         {if isset($MACADAM_CALENDAR_NEXT_YEAR_URL)}
           <a class="cal-nav-arrow" href="{$MACADAM_CALENDAR_NEXT_YEAR_URL|escape}"
-            aria-label="{'Next'|translate} {$MACADAM_CALENDAR_NEXT_YEAR|escape}"><i class="icon-arrow-right"></i></a>
+            aria-label="{'Next'|translate} {$MACADAM_CALENDAR_NEXT_YEAR|escape}"><i class="iconmaca-arrow-right"></i></a>
         {else}
-          <a class="cal-nav-arrow"><i class="icon-arrow-right disabled"></i></a>
+          <a class="cal-nav-arrow"><i class="iconmaca-arrow-right disabled"></i></a>
         {/if}
       {else}
         {foreach from=$chronology_navigation_bars item=bar}
           {if isset($bar.next)}
             <a class="cal-nav-arrow" href="{$bar.next.URL}"
-              aria-label="{$bar.next.LABEL|escape}"><i class="icon-arrow-right"></i></a>
+              aria-label="{$bar.next.LABEL|escape}"><i class="iconmaca-arrow-right"></i></a>
           {else}
-            <a class="cal-nav-arrow"><i class="icon-arrow-right disabled"></i></a>
+            <a class="cal-nav-arrow"><i class="iconmaca-arrow-right disabled"></i></a>
           {/if}
         {/foreach}
       {/if}
@@ -208,7 +208,7 @@
                                   alt="{$thumbnail.ALT|escape}">
                               </a>
                               <a class="calendar-thumbnail-more" href="{$day.U_IMG_LINK}">
-                                <i class="icon-add"></i>
+                                <i class="iconmaca-add"></i>
                               </a>
                             </span>
                           {else}

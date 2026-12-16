@@ -8,21 +8,21 @@
             <div class="album-item-row" style="padding-left: {$depth * 24 + 10}px;">
               
               {if !empty($album.sub_albums)}
-                <span class="album-toggle"><i class="icon-arrow-right"></i></span>
+                <span class="album-toggle"><i class="iconmaca-arrow-right"></i></span>
               {else}
-                <span class="album-toggle-disabled"><i class="icon-arrow-right"></i></span>
+                <span class="album-toggle-disabled"><i class="iconmaca-arrow-right"></i></span>
               {/if}
               
               <a class="album-link" href="{$album.URL}">{$album.name}</a>
               <div class="album-counts">
                 {if $album.count_images > 0}
                   <span class="album-count images-badge">
-                    {$album.count_images} <i class="icon-picture"></i>
+                    {$album.count_images} <i class="iconmaca-picture"></i>
                   </span>
                 {/if}
                 {if $album.count_categories > 0}
                   <span class="album-count subfolders-badge">
-                    {$album.count_categories} <i class="icon-folder"></i>
+                    {$album.count_categories} <i class="iconmaca-folder"></i>
                   </span>
                 {/if}
               </div>
