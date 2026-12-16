@@ -486,6 +486,10 @@ ul.macadam-info-list li#ratingInfo {
   margin-left: 60px;
 }
 
+body#thePicturePage .macadam-footer {
+  margin-right: 270px;
+}
+
 .macadam-footer p {
   font-family: "Open Sans", sans-serif;
   font-weight: 300;
