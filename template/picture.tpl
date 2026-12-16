@@ -23,7 +23,7 @@
           <div id="breadcrumb">
             <h2>
               <a href="{$U_HOME}" class="sidebar-icon-link"><i class="icon-home"></i></a>
-              <span class="intermediate-album">{$SECTION_TITLE}</span><span class="browsePathSeparator">
+              <span class="intermediate-album">{$SECTION_TITLE|regex_replace:'#^<a[^>]*>.*?</a>\s*/\s*#':''}</span><span class="browsePathSeparator">
                 {$LEVEL_SEPARATOR} </span><span class="breadcrumb-current-tittle">{$current.TITLE}</span>
             </h2>
           </div>

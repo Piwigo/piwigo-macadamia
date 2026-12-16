@@ -167,7 +167,7 @@ BODY {
 
 .macadam-breadcrumb-zone i {
   font-size: 22px;
-  margin-right: 8px;
+  margin-right: 4px;
   color: var(--color-variable-1);
 }
 
@@ -197,14 +197,14 @@ BODY {
   letter-spacing: 0;
   margin: 0;
   text-decoration: none !important;
-  color: var(--color-black);
+  color: var(--color-variable-1);
 }
 
 #breadcrumb a,
 #breadcrumb .intermediate-album,
 .breadcrumb-current-tittle,
 .browsePathSeparator {
-  color: var(--color-black);
+  color: var(--color-variable-1);
 }
 
 .macadam-main-grid {
@@ -1059,6 +1059,11 @@ span.tag-separator-plus .icon-plus {
 
 .mcs-no-result .text .top{
   color:var(--color-variable-4) !important;
+}
+
+.people-list {
+  max-width: 112  0px;
+  margin: 20px auto !important;
 }
 
 @media (max-width: 768px) {

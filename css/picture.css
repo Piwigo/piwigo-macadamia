@@ -324,7 +324,7 @@ ul.macadam-info-list li a:hover {
 }
 
 ul.macadam-info-list li .info-value {
-  color: var(--color-black);
+  color: var(--color-variable-1);
 }
 
 ul.macadam-info-list li i {
