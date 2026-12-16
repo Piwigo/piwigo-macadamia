@@ -164,7 +164,7 @@
   width: 100%;
   min-height: calc(100vh - 80px);
   background-color: var(--color-background);
-  padding-right: 350px;
+  padding-right: 270px;
   box-sizing: border-box;
 }
 
