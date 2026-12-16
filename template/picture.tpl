@@ -308,7 +308,7 @@
                   <i class="icon-star"></i>
                   <span class="info-value">
                     {if $rate_summary.count}
-                      <span id="ratingScore">{$rate_summary.average}/5</span>
+                      <span id="ratingScore">{$rate_summary.score}/5</span>
                     {else}
                       <span id="ratingScore">{'no rate'|@translate}</span>
                     {/if}
@@ -318,7 +318,8 @@
                       {if isset($rating.USER_RATE)}<i class="icon-edit"></i> {'Update your rating'|@translate}{else}<i class="icon-add"></i> {'Rate this photo'|@translate}{/if}
                     </span>
                     
-                    <form action="{$rating.F_ACTION}" method="post" id="interactiveRateForm" class="interactive-rating-form">
+                    <form action="{$rating.F_ACTION}" method="post" id="interactiveRateForm" class="interactive-rating-form"
+                      data-user-rating="{if isset($rating.USER_RATE)}{$rating.USER_RATE|intval}{else}0{/if}">
                       <input type="hidden" name="rate" id="interactiveRateValue" value="">
                       <div class="interactive-rating-stars" role="radiogroup" aria-label="{'Rate this photo'|@translate}">
                         {for $star=1 to 5}

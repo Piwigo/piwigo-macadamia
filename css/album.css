@@ -157,10 +157,18 @@
 }
 
 .album-footer-icon .album-sub-toggle  {
+  position: relative;
+  display: inline-block;
   font-size: 10px;
   transition: color 0.3s ease;
   color: var(--color-variable-1);
   margin-right: 11px;
+}
+
+.album-footer-icon .album-sub-toggle::before {
+  content: "";
+  position: absolute;
+  inset: -16px;
 }
 
 .album-footer-icon .album-sub-toggle i {
@@ -173,7 +181,7 @@
   margin-right: -6px !important;
 }
 
-.album-footer-icon .album-sub-toggle i:hover,
+.album-footer-icon .album-sub-toggle:hover i,
 .album-actions-trigger i:hover {
   color: var(--color-variable-4);
 }

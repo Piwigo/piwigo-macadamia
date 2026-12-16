@@ -15,6 +15,7 @@
     var interactiveRatingForm = document.getElementById('interactiveRateForm');
     var interactiveRatingValue = document.getElementById('interactiveRateValue');
     var interactiveRatingStars = interactiveRatingForm && interactiveRatingForm.querySelectorAll('.interactive-rating-star');
+    var currentRating = interactiveRatingForm ? Number(interactiveRatingForm.getAttribute('data-user-rating')) || 0 : 0;
     var selectedRating = 0;
 
     function renderRating(rating) {
@@ -31,8 +32,8 @@
       openRatingForm.addEventListener('click', function () {
         openRatingForm.style.display = 'none';
         interactiveRatingForm.style.display = 'flex';
-        selectedRating = 0;
-        interactiveRatingValue.value = '';
+        selectedRating = currentRating;
+        interactiveRatingValue.value = selectedRating || '';
         renderRating(selectedRating);
       });
 
