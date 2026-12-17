@@ -162,8 +162,8 @@
 }
 
 .macadam-slideshow-arrow {
-  min-width: 45px;
-  height: 45px;
+  min-width: 36px;
+  height: 36px;
   background-color: var(--color-variable-5) !important;
   color: var(--color-variable-1) !important;
   border-radius: 6px;
@@ -171,7 +171,7 @@
   align-items: center;
   justify-content: center;
   text-decoration: none !important;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: bold;
   transition:
     color 0.2s;
