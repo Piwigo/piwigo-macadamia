@@ -53,7 +53,7 @@
           {* For our specific 'macadam' theme, load its CSS from the correct subfolder. *}
         {else}
           {* Import Fontello CSS *}
-          {combine_css path="themes/macadamia/css/fontello/css/fontello.css" order=-11}
+          {combine_css path="themes/macadamia/css/fontello/css/macadamia-icons.css" order=-11}
           {combine_css path="themes/macadamia/css/macadamia.css" order=-10}
           {combine_css path="themes/macadamia/css/album.css" order=-10}
           {combine_css path="themes/macadamia/css/thumbnail.css" order=-10}

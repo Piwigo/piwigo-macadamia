@@ -1,5 +1,4 @@
 {combine_script id='macadam.index' load='footer' path='themes/macadamia/js/index.js'}
-{combine_css path="themes/default/vendor/fontello/css/gallery-icon.css" order=-10}
 
 {if isset($errors) or isset($infos)}
   <div class="content messages">

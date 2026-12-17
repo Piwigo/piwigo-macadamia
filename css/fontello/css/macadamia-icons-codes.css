@@ -38,7 +38,9 @@
 .iconmaca-structure:before { content: '\e825'; } /* '' */
 .iconmaca-three-dot:before { content: '\e826'; } /* '' */
 .iconmaca-compas-icon:before { content: '\e84c'; } /* '' */
-.iconmaca-lines:before { content: '\e84d'; } /* '' */
 .iconmaca-star-empty:before { content: '\e84e'; } /* '' */
 .iconmaca-star-1:before { content: '\e84f'; } /* '' */
 .iconmaca-half-star:before { content: '\e850'; } /* '' */
+.iconmaca-az:before { content: '\e87e'; } /* '' */
+.iconmaca-lines:before { content: '\e87f'; } /* '' */
+.iconmaca-cloud:before { content: '\e880'; } /* '' */
