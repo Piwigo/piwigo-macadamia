@@ -1,6 +1,7 @@
 ﻿{if isset($U_SLIDESHOW_STOP)}
   {include file='slideshow.tpl'}
 {else}
+{combine_css path='themes/macadamia/css/picture-transition.css'}
 {combine_script id='core.switchbox' load='async' require='jquery' path='themes/default/js/switchbox.js'}
 {combine_script id='macadam.picture' load='footer' require='jquery' path='themes/macadamia/js/picture.js'}
 {combine_script id='macadam.picture-fullscreen' load='footer' path='themes/macadamia/js/picture-fullscreen.js'}

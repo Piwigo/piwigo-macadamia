@@ -1,0 +1,17 @@
+@view-transition {
+  navigation: auto;
+}
+
+.macadam-photo-display #theMainImage {
+  view-transition-name: picture-image;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 180ms;
+}
+
+::view-transition-old(picture-image),
+::view-transition-new(picture-image) {
+  animation-duration: 240ms;
+}
