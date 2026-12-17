@@ -213,7 +213,7 @@
 .macadam-albums-container.macadam-main-grid-active .macadam-album-thumbs {
   min-width: 280px;
   max-width: 100%;
-  height: calc(100% - 2px);
+  height: 100%;
   flex-shrink: 0;
   display: flex;
   border-right: 1px solid var(--color-border-dark);
