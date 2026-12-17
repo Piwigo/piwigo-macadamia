@@ -145,6 +145,11 @@
 .macadam-photos-grid.view-list-thumbnails .macadam-photo-link {
   width: 280px;
   flex-shrink: 0;
+  border-radius: 4px 0 0 4px;
+}
+
+.macadam-photos-grid.view-list-thumbnails .macadam-photo-infos {
+  border-radius: 0 4px 4px 0;
 }
 
 .macadam-photos-grid.view-list-thumbnails .photo-thumb-img {
@@ -193,10 +198,6 @@
   color: inherit;
 }
 
-.macadam-photo-card:hover {
-  border: 1px solid var(--color-border-dark);
-}
-
 .macadam-photo-link {
   width: 100%;
   display: block;
@@ -221,6 +222,7 @@
   align-items: flex-start;
   padding: 11px;
   background-color: var(--color-white);
+  border-radius: 0 0 5px 5px;
 }
 
 .macadam-photo-text {
