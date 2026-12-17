@@ -679,6 +679,10 @@ BODY {
   background-color: var(--color-surface-light);
 }
 
+.macadam-actions-zone #sortOrderBox a:hover .sort-order-icon {
+  color: var(--color-surface-light);
+}
+
 .macadam-actions-zone #sortOrderBox i {
   margin: 0;
 }
