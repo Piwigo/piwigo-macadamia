@@ -73,7 +73,7 @@
                 <div class="dropdown-item-sort">
                   <a id="sortOrderLink" class="dropdown-item gallery-icon-th-large" rel="nofollow" style="padding: 8px 10px;">
                     <i class="iconmaca-arrow-left sort-order-arrow"></i>
-                    <i class="iconmaca-lines"></i> <span>{'Sort order'|@translate}</span>
+                    <i class="iconmaca-lines" style="margin-left: -4px;"></i> <span>{'Sort order'|@translate}</span>
                   </a>
                   <div id="sortOrderBox" class="switchBox">
                     <div class="switchBoxTitle">{'Sort order'|@translate}</div>
