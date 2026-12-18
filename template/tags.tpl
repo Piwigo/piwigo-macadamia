@@ -21,15 +21,24 @@
 
     <div class="macadam-actions-zone">
       <ul>
+        {if $display_mode == 'cloud'}
+          <li>
+            <a href="{$U_LETTERS}" aria-label="{'group by letters'|@translate}" rel="nofollow">
+              <i class="iconmaca-az"></i>
+            </a>
+          </li>
+        {elseif $display_mode == 'letters'}
+          <li>
+            <a href="{$U_CLOUD}" aria-label="{'show tag cloud'|@translate}" rel="nofollow">
+              <i class="iconmaca-cloud"></i>
+            </a>
+          </li>
+        {/if}
+
         {if isset($MACADAM_POSTED_CALENDAR_URL)}
           <li><a href="{$MACADAM_POSTED_CALENDAR_URL}"><i class="iconmaca-calendar"></i></a>
           </li>
         {/if}
-
-        <li>
-          <a id="toggleLayoutLink" style="cursor: pointer;"><i
-              class="iconmaca-grid"></i></a>
-        </li>
 
         {if isset($U_EDIT)}
           <li class="dropdown-container">
@@ -99,10 +108,9 @@
               </a>
             </div>
           </li>
-        {elseif isset($U_ADMIN)}
-          <li><a href="{$U_ADMIN}" class="gallery-icon-cog"><i
-                class="iconmaca-wheel"></i></a></li>
         {/if}
+
+        
       </ul>
     </div>
   </div>
@@ -120,29 +128,27 @@
   {/if}
 
   {if $display_mode == 'letters' and isset($letters)}
-    <table>
-      <tr>
-        <td valign="top">
-          {foreach from=$letters item=letter}
-            <fieldset class="tagLetter">
-              <legend class="tagLetterLegend">{$letter.TITLE}</legend>
-              <table class="tagLetterContent">
-                {foreach from=$letter.tags item=tag}
-                  <tr class="tagLine">
-                    <td><a href="{$tag.URL}">{$tag.name}</a></td>
-                    <td class="nbEntries">{$tag.counter|@translate_dec:'%d photo':'%d photos'}</td>
-                  </tr>
-                {/foreach}
-              </table>
-            </fieldset>
-            {if isset($letter.CHANGE_COLUMN) }
-            </td>
-            <td valign="top">
-            {/if}
-          {/foreach}
-        </td>
-      </tr>
-    </table>
+    <div class="macadam-tag-letters">
+      <div class="macadam-tag-letter-column">
+      {foreach from=$letters item=letter}
+        <fieldset class="tagLetter">
+          <legend class="tagLetterLegend">{$letter.TITLE}</legend>
+          <ul class="tagLetterContent">
+            {foreach from=$letter.tags item=tag}
+              <li class="tagLine">
+                <a href="{$tag.URL}">{$tag.name}</a>
+                <span class="nbEntries">{$tag.counter|@translate_dec:'%d photo':'%d photos'}</span>
+              </li>
+            {/foreach}
+          </ul>
+        </fieldset>
+        {if isset($letter.CHANGE_COLUMN)}
+          </div>
+          <div class="macadam-tag-letter-column">
+        {/if}
+      {/foreach}
+      </div>
+    </div>
   {/if}
 
 </div> <!-- content -->

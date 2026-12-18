@@ -8,7 +8,7 @@
     
     {if count($SELECT_RELATED_TAGS) > 1}
       <a class="selected-related-tag-remove" href="{$TAG.remove_url}" style="border:none;">
-        <i class="gallery-icon-cancel fas fa-times"></i> 
+        <i class="iconmaca-cross"></i> 
       </a>
     {/if}
   </span>

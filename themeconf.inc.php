@@ -14,6 +14,11 @@ $themeconf = array(
   'name' => 'macadamia',
 );
 
+if ('cloud' == $conf['tags_default_display_mode'])
+{
+  $conf['tags_default_display_mode'] = 'letters';
+}
+
 load_language('theme.lang', PHPWG_THEMES_PATH . 'macadamia/');
 add_event_handler('loc_begin_index', 'macadam_get_header_albums');
 add_event_handler('loc_begin_index', 'macadam_assign_posted_calendar_url');
