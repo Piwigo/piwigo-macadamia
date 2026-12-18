@@ -10,12 +10,21 @@
       </span>
     {/if}
 
-    {capture name=page_select}<select class="macadam-pagination-select"
-        aria-label="{'Page %s of %s'|@translate:$navbar.CURRENT_PAGE:$navbar.NB_PAGE}">
-        {foreach from=$navbar.pages key=page item=url}
-          <option value="{$url}" {if $page == $navbar.CURRENT_PAGE} selected="selected" {/if}>{$page}</option>
-        {/foreach}
-    </select>{/capture}
+    {capture name=page_select}
+      <div class="macadam-pagination-selector">
+        <button type="button" class="macadam-pagination-select"
+          aria-label="{'Page %s of %s'|@translate:$navbar.CURRENT_PAGE:$navbar.NB_PAGE}"
+          aria-haspopup="true" aria-expanded="false">
+          {$navbar.CURRENT_PAGE}<i class="iconmaca-arrow-down" aria-hidden="true"></i>
+        </button>
+        <div class="macadam-pagination-options" hidden>
+          {foreach from=$navbar.pages key=page item=url}
+            <a class="macadam-pagination-option{if $page == $navbar.CURRENT_PAGE} is-current{/if}"
+              href="{$url}"{if $page == $navbar.CURRENT_PAGE} aria-current="page"{/if}>{$page}</a>
+          {/foreach}
+        </div>
+      </div>
+    {/capture}
 
     <div class="macadam-pagination-page">
       {'Page %s of %s'|@translate:$smarty.capture.page_select:$navbar.NB_PAGE}

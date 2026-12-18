@@ -3,17 +3,29 @@
 <div class="macadam-calendar-wrapper">
   <div class="macadam-calendar-navigation">
     {if isset($MACADAM_POSTED_CALENDAR_URL) && isset($MACADAM_CREATED_CALENDAR_URL)}
-      <select id="macadam-calendar-field" class="cal-select-sort"
-        onchange="if (this.value) window.location.href = this.value;">
-        <option value="{$MACADAM_POSTED_CALENDAR_URL|escape}"
-          {if $MACADAM_CALENDAR_FIELD == 'posted'}selected{/if}>
-          {'Sort by'|translate} : {'Post date'|translate}
-        </option>
-        <option value="{$MACADAM_CREATED_CALENDAR_URL|escape}"
-          {if $MACADAM_CALENDAR_FIELD == 'created'}selected{/if}>
-          {'Sort by'|translate} : {'Creation date'|translate}
-        </option>
-      </select>
+      <div class="cal-field-selector">
+        <button type="button" class="cal-select-sort" aria-haspopup="true" aria-expanded="false">
+          {'Sort by'|translate} :
+          {if $MACADAM_CALENDAR_FIELD == 'created'}
+            {'Creation date'|translate}
+          {else}
+            {'Post date'|translate}
+          {/if}
+          <i class="iconmaca-arrow-down" aria-hidden="true"></i>
+        </button>
+        <div class="cal-field-options" hidden>
+          <a class="cal-field-option{if $MACADAM_CALENDAR_FIELD == 'posted'} is-current{/if}"
+            href="{$MACADAM_POSTED_CALENDAR_URL|escape}"
+            {if $MACADAM_CALENDAR_FIELD == 'posted'}aria-current="page"{/if}>
+            {'Sort by'|translate} : {'Post date'|translate}
+          </a>
+          <a class="cal-field-option{if $MACADAM_CALENDAR_FIELD == 'created'} is-current{/if}"
+            href="{$MACADAM_CREATED_CALENDAR_URL|escape}"
+            {if $MACADAM_CALENDAR_FIELD == 'created'}aria-current="page"{/if}>
+            {'Sort by'|translate} : {'Creation date'|translate}
+          </a>
+        </div>
+      </div>
     {/if}
 
     <div class="cal-date-picker-zone">
