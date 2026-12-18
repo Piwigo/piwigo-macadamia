@@ -69,6 +69,9 @@
 
     {combine_css path="themes/macadamia/css/header.css" order=-9}
     {combine_css path="themes/macadamia/css/plugins.css" order=-9}
+    {if $BODY_ID == 'theCommentsPage'}
+      {combine_css path="themes/macadamia/css/comments.css" order=9}
+    {/if}
 
     {combine_script id="jquery" load="footer"}
   {/strip}
