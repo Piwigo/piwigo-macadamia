@@ -309,14 +309,18 @@
                   <i class="iconmaca-star"></i>
                   <span class="info-value" style="margin-left: 4px;">
                     {if $rate_summary.count}
-                      <span id="ratingScore">{$rate_summary.score}/5</span>
+                      <span id="ratingScore">{$rate_summary.score} ({$rate_summary.count|@translate_dec:'%d rate':'%d rates'})</span>
                     {else}
                       <span id="ratingScore">{'no rate'|@translate}</span>
                     {/if}
                   </span>
                   {if isset($rating)}
                     <span class="open-rating-form" id="openRatingForm">
-                      {if isset($rating.USER_RATE)}<i class="iconmaca-edit"></i> {'Update your rating'|@translate}{else}<i class="iconmaca-add"></i> {'Rate this photo'|@translate}{/if}
+                      {if isset($rating.USER_RATE)}
+                        {$rating.USER_RATE|intval}/5 <i class="iconmaca-edit"></i>
+                      {else}
+                        <i class="iconmaca-add"></i> {'Rate this photo'|@translate}
+                      {/if}
                     </span>
                     
                     <form action="{$rating.F_ACTION}" method="post" id="interactiveRateForm" class="interactive-rating-form"

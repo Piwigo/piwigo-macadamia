@@ -168,14 +168,14 @@
   box-sizing: border-box;
 }
 
-body.thePicturePage #content {
+body#thePicturePage #content {
   width: 100% !important;
   max-width: 100% !important;
   padding: 0 !important;
   margin: 0 !important;
 }
 
-body.thePicturePage #content.contentWithMenu {
+body#thePicturePage #content.contentWithMenu {
   margin-left: 0 !important;
 }
 
@@ -723,7 +723,7 @@ body#thePicturePage .macadam-footer {
 
 /* comment section on the sidebar  */
 
-body.thePicturePage #comments {
+body#thePicturePage #comments {
   display: flex !important;
   flex-direction: column !important;
   width: 100% !important;
@@ -731,7 +731,7 @@ body.thePicturePage #comments {
   padding: 0 !important;
 }
 
-body.thePicturePage #pictureCommentList {
+body#thePicturePage #pictureCommentList {
   display: block !important;
   width: 100% !important;
   box-sizing: border-box !important;
@@ -739,27 +739,27 @@ body.thePicturePage #pictureCommentList {
   padding: 0 !important;
 }
 
-body.thePicturePage #commentAdd {
+body#thePicturePage #commentAdd {
   width: 100% !important;
   box-sizing: border-box !important;
   order: 2 !important;
   margin-top: 10px;
 }
 
-body.thePicturePage #commentAdd form {
+body#thePicturePage #commentAdd form {
   display: block !important;
   width: 100% !important;
   box-sizing: border-box !important;
 }
 
-body.thePicturePage #comments h3 {
+body#thePicturePage #comments h3 {
   font-size: 1.1rem;
   font-weight: 600;
   color: var(--color-text);
   margin: 10px 0 !important;
 }
 
-body.thePicturePage ul.commentsList {
+body#thePicturePage ul.commentsList {
   list-style: none !important;
   padding: 0 !important;
   margin: 0 !important;
@@ -769,7 +769,7 @@ body.thePicturePage ul.commentsList {
   width: 100% !important;
 }
 
-body.thePicturePage li.commentElement {
+body#thePicturePage li.commentElement {
   display: block !important;
   width: 100% !important;
   box-sizing: border-box !important;
@@ -780,15 +780,15 @@ body.thePicturePage li.commentElement {
   margin: 0 0 16px 0 !important;
 }
 
-body.thePicturePage li.commentElement .description {
+body#thePicturePage li.commentElement .description {
   width: 100% !important;
 }
 
-body.thePicturePage .description .actions {
+body#thePicturePage .description .actions {
   float: unset !important;
 }
 
-body.thePicturePage li.commentElement .commentAuthor {
+body#thePicturePage li.commentElement .commentAuthor {
   font-weight: 600 !important;
   color: var(--color-text) !important;
   font-size: 0.9rem;
@@ -796,27 +796,27 @@ body.thePicturePage li.commentElement .commentAuthor {
   line-height: 1.4;
 }
 
-body.thePicturePage li.commentElement .commentAuthor a,
-body.thePicturePage li.commentElement .commentEmail a {
+body#thePicturePage li.commentElement .commentAuthor a,
+body#thePicturePage li.commentElement .commentEmail a {
   color: var(--color-text) !important;
   text-decoration: none !important;
 }
 
-body.thePicturePage li.commentElement .commentDate {
+body#thePicturePage li.commentElement .commentDate {
   color: var(--color-text-gray-deep) !important;
   font-size: 0.85rem;
   font-weight: 400 !important;
   font-style: italic;
 }
 
-body.thePicturePage li.commentElement blockquote {
+body#thePicturePage li.commentElement blockquote {
   margin: 10px 0 !important;
   padding: 0 !important;
   border: none !important;
   background: none !important;
 }
 
-body.thePicturePage li.commentElement blockquote div {
+body#thePicturePage li.commentElement blockquote div {
   font-size: 0.9rem !important;
   line-height: 1.5 !important;
   color: var(--color-text-gray-deep) !important;
@@ -825,7 +825,7 @@ body.thePicturePage li.commentElement blockquote div {
 
 /* actions line */
 
-body.thePicturePage li.commentElement .actions {
+body#thePicturePage li.commentElement .actions {
   display: flex !important;
   justify-content: flex-end !important;
   gap: 12px;
@@ -834,35 +834,35 @@ body.thePicturePage li.commentElement .actions {
   padding-top: 8px;
 }
 
-body.thePicturePage li.commentElement .actions a {
+body#thePicturePage li.commentElement .actions a {
   color: var(--color-variable-4) !important;
   text-decoration: none !important;
   font-weight: 500;
   transition: color 0.15s ease;
 }
 
-body.thePicturePage li.commentElement .actions a:hover {
+body#thePicturePage li.commentElement .actions a:hover {
   color: var(--color-variable-4) !important;
 }
 
-body.thePicturePage li.commentElement .actions a[href*="delete"]:hover {
+body#thePicturePage li.commentElement .actions a[href*="delete"]:hover {
   color: var(--color-danger) !important;
 }
 
 /* form comment */
 
-body.thePicturePage #commentAdd h4 {
+body#thePicturePage #commentAdd h4 {
   margin: 0 0 24px;
   color: var(--color-text-gray-deep);
   font-size: 14px;
   font-weight: 700;
 }
 
-body.thePicturePage #commentAdd p {
+body#thePicturePage #commentAdd p {
   margin: 0 0 14px 0 !important;
 }
 
-body.thePicturePage #commentAdd .comment-field-label {
+body#thePicturePage #commentAdd .comment-field-label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -874,8 +874,8 @@ body.thePicturePage #commentAdd .comment-field-label {
   border: 0;
 }
 
-body.thePicturePage #commentAdd input[type="text"],
-body.thePicturePage #commentAdd textarea {
+body#thePicturePage #commentAdd input[type="text"],
+body#thePicturePage #commentAdd textarea {
   display: block;
   width: 100% !important;
   box-sizing: border-box !important;
@@ -889,30 +889,30 @@ body.thePicturePage #commentAdd textarea {
   transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-body.thePicturePage #commentAdd input[type="text"]::placeholder,
-body.thePicturePage #commentAdd textarea::placeholder {
+body#thePicturePage #commentAdd input[type="text"]::placeholder,
+body#thePicturePage #commentAdd textarea::placeholder {
   color: var(--color-text-gray-light);
   opacity: 1;
 }
 
-body.thePicturePage #commentAdd textarea {
+body#thePicturePage #commentAdd textarea {
   min-height: 224px;
   resize: vertical;
 }
 
-body.thePicturePage #commentAdd input[type="text"]:focus,
-body.thePicturePage #commentAdd textarea:focus {
+body#thePicturePage #commentAdd input[type="text"]:focus,
+body#thePicturePage #commentAdd textarea:focus {
   background-color: var(--color-border-light) !important;
   outline: none;
   box-shadow: 0 0 0 2px var(--color-album-badges);
 }
 
-body.thePicturePage #commentAdd p:last-child {
+body#thePicturePage #commentAdd p:last-child {
   text-align: right !important;
   margin-bottom: 0 !important;
 }
 
-body.thePicturePage #commentAdd input[type="submit"] {
+body#thePicturePage #commentAdd input[type="submit"] {
   background-color: #F2F2F2 !important;
   color: var(--color-text) !important;
   font-weight: 600 !important;
@@ -926,11 +926,11 @@ body.thePicturePage #commentAdd input[type="submit"] {
     transform 0.1s ease;
 }
 
-body.thePicturePage #commentAdd input[type="submit"]:hover {
+body#thePicturePage #commentAdd input[type="submit"]:hover {
   background-color: var(--color-border-light) !important;
 }
 
-body.thePicturePage #commentAdd input[type="submit"]:active {
+body#thePicturePage #commentAdd input[type="submit"]:active {
   transform: scale(0.98);
 }
 
