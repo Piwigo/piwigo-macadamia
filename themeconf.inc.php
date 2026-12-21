@@ -48,7 +48,12 @@ add_event_handler('ws_add_methods', 'macadam_ws_add_methods');
  */
 function macadam_load_picture_menubar()
 {
-  include_once(PHPWG_ROOT_PATH . 'include/menubar.inc.php');
+  global $conf;
+
+  if (empty($conf['picture_menu']))
+  {
+    include_once(PHPWG_ROOT_PATH . 'include/menubar.inc.php');
+  }
 }
 
 /**

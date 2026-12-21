@@ -223,6 +223,10 @@ a.sidebar-icon-link:hover i::before,
   bottom: 0;
 }
 
+.sidebar-dropdown-menu.person-sidebar-dropdown-menu {
+  bottom: 0;
+}
+
 /* Creates an invisible bridge to prevent dropdown from closing when cursor moves */
 .sidebar-dropdown-menu::before {
   content: "";

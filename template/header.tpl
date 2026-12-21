@@ -289,7 +289,7 @@
       {if isset($U_LOGOUT)}
         <div class="sidebar-dropdown-container">
           <a href="#" class="sidebar-icon-link sidebar-icon-link-drop"><i class="iconmaca-person"></i></a>
-          <div class="sidebar-dropdown-menu">
+          <div class="sidebar-dropdown-menu person-sidebar-dropdown-menu">
             <i class="iconmaca-cross usable-icon mobile-close-btn"></i>
             <div class="dropdown-menu-title">{'Account'|translate}</div>
             <ul class="album-dropdown-list">
