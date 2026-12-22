@@ -66,8 +66,8 @@
             {else}
               <span class="people-list-face people-list-face-empty">{$person.initial|escape:html}</span>
             {/if}
-            <span class="people-list-name">{$person.name|escape:html}</span>
-            <span class="people-list-counter">{$person.counter|@translate_dec:'%d photo':'%d photos'}</span>
+            <span class="people-list-name">{$person.name|escape:html}<span class="people-list-counter">{$person.counter}</span></span>
+            
           </a>
         </li>
       {/foreach}
