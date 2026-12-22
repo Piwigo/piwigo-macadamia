@@ -1,0 +1,108 @@
+{define_derivative name='macadam_album_main_derivative_params' width=432 height=432 crop=true}
+{define_derivative name='macadam_album_extra_derivative_params' width=160 height=160 crop=true}
+
+{foreach from=$albums item=cat}
+  <div class="album-wrapper{if $depth > 0} is-sub-album{/if}">
+    {assign var=derivative value=null}
+    {assign var=main_img_id value=$cat.representative_picture_id|default:0}
+    {if isset($cat.representative) && !empty($cat.representative.src_image)}
+      {assign var=derivative value=$pwg->derivative($macadam_album_main_derivative_params, $cat.representative.src_image)}
+    {/if}
+
+    {macadam_get_extra_images cat_id=$cat.id main_img_id=$main_img_id assign="extra_images"}
+    {assign var=extra_derivative_1 value=null}
+    {assign var=extra_derivative_2 value=null}
+    {if isset($extra_images[0])}
+      {assign var=extra_derivative_1 value=$pwg->derivative($macadam_album_extra_derivative_params, $extra_images[0].src_image)}
+    {/if}
+    {if isset($extra_images[1])}
+      {assign var=extra_derivative_2 value=$pwg->derivative($macadam_album_extra_derivative_params, $extra_images[1].src_image)}
+    {/if}
+
+    <div class="macadam-album-card" data-id="{$cat.id}" data-parent="{$cat.id_UP|default:0}" {if $depth > 0}style="margin-left: {$depth * 55}px; width: calc(100% - {$depth * 55}px); background: var(--color-variable-5);" {/if}>
+      <a href="{$cat.URL}" class="macadam-album-thumbs">
+        <div class="main-thumb-container">
+          {if isset($derivative)}
+            <img src="{$derivative->get_url()}" loading="lazy" alt="{$cat.TN_ALT}':' '|@strip_tags:false} - {'display this album'|@translate}" class="main-thumb">
+          {else}
+            <div class="no-thumb-placeholder"></div>
+          {/if}
+        </div>
+
+        <div class="sub-thumbs-container">
+          {if isset($extra_derivative_1)}
+            <img src="{$extra_derivative_1->get_url()}" loading="lazy" class="thumb-sub-block" alt="">
+          {else}
+            <div class="thumb-sub-block sub-orange"></div>
+          {/if}
+
+          {if isset($extra_derivative_2)}
+            <img src="{$extra_derivative_2->get_url()}" loading="lazy" class="thumb-sub-block" alt="">
+          {else}
+            <div class="thumb-sub-block sub-beige"></div>
+          {/if}
+        </div>
+      </a>
+
+      <div class="macadam-album-infos">
+        <div class="macadam-album-header">
+          <div>
+            <h3 class="album-title">
+              <a href="{$cat.URL}">{$cat.NAME}</a>
+            </h3>
+            <span class="album-meta">
+              {$cat.nb_images|default:0} {if $cat.nb_images|default:0 > 1}{'photos'|translate}{else}{'photo'|translate}{/if}
+              {if isset($cat.count_categories) and $cat.count_categories > 0}
+                , {$cat.count_categories} {if $cat.count_categories > 1}{'albums'|translate}{else}{'album'|translate}{/if}
+              {/if}
+            </span>
+          </div>
+
+          {if $SHAREALBUM_ACTIVE or isset($U_ADMIN)}
+            <div class="album-actions-trigger">
+              <i class="iconmaca-three-dot"></i>
+              <div class="album-dropdown-menu">
+                {if $SHAREALBUM_ACTIVE}
+                  <a href="#" class="dropdown-item btn-share-album" data-has-link="{if isset($SHAREALBUM_LINKS[$cat.id])}true{else}false{/if}" data-share-url="{if isset($SHAREALBUM_LINKS[$cat.id])}{$SHAREALBUM_LINKS[$cat.id]}{/if}">
+                    <i class="iconmaca-share"></i>
+                    <span>{'Share album'|@translate}</span>
+                  </a>
+                {/if}
+                {if isset($U_ADMIN)}
+                  <a href="{$ROOT_URL}admin.php?page=album-{$cat.id}" class="dropdown-item btn-edit-album">
+                    <i class="iconmaca-edit"></i>
+                    <span>{'Edit album'|translate}</span>
+                  </a>
+                  <a href="{$ROOT_URL}admin.php?page=photos_add&amp;album={$cat.id}" class="dropdown-item btn-add-photos">
+                    <i class="iconmaca-add"></i>
+                    <span>{'Add photos to the album'|translate}</span>
+                  </a>
+                {/if}
+              </div>
+            </div>
+          {/if}
+        </div>
+
+        <div class="album-description-zone">
+          {if !empty($cat.DESCRIPTION)}
+            <p class="album-description">{$cat.DESCRIPTION}</p>
+          {else}
+            <p class="album-description empty-desc"></p>
+          {/if}
+        </div>
+
+        {if isset($cat.count_categories) and $cat.count_categories > 0}
+          <div class="album-footer-icon">
+            <a href="{$cat.URL}" class="album-sub-toggle">
+              <i class="iconmaca-arrow-down"></i>
+            </a>
+          </div>
+        {/if}
+      </div>
+    </div>
+
+    {if isset($cat.count_categories) and $cat.count_categories > 0}
+      <div class="sub-albums-container" data-category-id="{$cat.id}" data-depth="{$depth+1}"></div>
+    {/if}
+  </div>
+{/foreach}

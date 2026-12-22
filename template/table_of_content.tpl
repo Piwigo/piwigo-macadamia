@@ -1,6 +1,6 @@
 <div class="toc-panel">
   <ul class="toc-album-list">
-    {if isset($MACADAM_HEADER_ALBUMS) && !empty($MACADAM_HEADER_ALBUMS)}
+    {if isset($MACADAM_TOC_ALBUMS) && !empty($MACADAM_TOC_ALBUMS)}
 
       {function name=render_toc_list depth=0}
         {foreach from=$albums item=album}
@@ -37,7 +37,7 @@
         {/foreach}
       {/function}
 
-      {call name=render_toc_list albums=$MACADAM_HEADER_ALBUMS depth=0}
+      {call name=render_toc_list albums=$MACADAM_TOC_ALBUMS depth=0}
 
     {else}
       <li class="toc-no-album">{'No albums'|translate}</li>

@@ -36,12 +36,11 @@
       });
     }
 
-    document.querySelectorAll('.macadam-album-card').forEach(function (card) {
-      card.addEventListener('click', function (event) {
-        if (event.target.closest('a, button, .album-actions-trigger')) return;
-        var link = card.querySelector('.macadam-album-thumbs');
-        if (link) window.location.href = link.href;
-      });
+    document.addEventListener('click', function (event) {
+      var card = event.target.closest('.macadam-album-card');
+      if (!card || event.target.closest('a, button, .album-actions-trigger')) return;
+      var link = card.querySelector('.macadam-album-thumbs');
+      if (link) window.location.href = link.href;
     });
 
     var trigger = document.querySelector('.js-album-dropdown-trigger');

@@ -99,7 +99,10 @@
       <div class="sidebar-dropdown-container sidebar-dropdown-container-album">
         <a href="#" class="sidebar-icon-link sidebar-icon-link-drop"><i class="iconmaca-structure"></i></a>
 
-        <div class="sidebar-dropdown-menu album-menu">
+        <div class="sidebar-dropdown-menu album-menu"
+          data-ajax-url="{$ROOT_URL}index.php"
+          data-load-error="{'Unable to load subalbums'|translate|escape:'html'}"
+          data-load-message="{'Loading subalbums'|translate|escape:'html'}">
           <i class="iconmaca-cross usable-icon mobile-close-btn"></i>
           <div class="dropdown-menu-title menu-title-album-w-toc">{'Albums'|translate}
             <a href="{$ROOT_URL}index.php?/table_of_content" class="btn-table-of-content">
@@ -108,40 +111,7 @@
           </div>
           <ul class="album-dropdown-list">
             {if isset($MACADAM_HEADER_ALBUMS) && !empty($MACADAM_HEADER_ALBUMS)}
-
-              {* Define a recursive function to handle infinite album depth *}
-              {function name=render_album_list depth=0}
-                {foreach from=$albums item=album}
-                  <li{if !empty($album.sub_albums)} class="has-sub-albums" {/if}>
-                    <div class="album-item-row" style="padding-left: {$depth * 30 + 20}px;">
-                      {if !empty($album.sub_albums)}
-                        <span class="album-toggle"><i class="iconmaca-arrow-right"></i></span>
-                      {else}
-                        <span class="album-toggle-disabled"><i class="iconmaca-arrow-right"></i></span>
-                      {/if}
-                      <a href="{$album.URL}">{$album.name}</a>
-                      <div class="album-counts">
-                        {if $album.count_images > 0}
-                          <span class="album-count">{$album.count_images}<i
-                              class="iconmaca-picture"></i></span>
-                        {/if}
-                        {if $album.count_categories > 0}
-                          <span class="album-count">{$album.count_categories}<i
-                              class="iconmaca-folder"></i></span>
-                        {/if}
-                      </div>
-                    </div>
-                    {if !empty($album.sub_albums)}
-                      <ul class="sub-album-list">
-                        {call name=render_album_list albums=$album.sub_albums depth=$depth+1}
-                      </ul>
-                    {/if}
-                    </li>
-                  {/foreach}
-                {/function}
-
-                {* Call the function with the root albums *}
-                {call name=render_album_list albums=$MACADAM_HEADER_ALBUMS depth=0}
+              {include file='include/header_album_list.tpl' albums=$MACADAM_HEADER_ALBUMS depth=0}
               {else}
                 <li>
                   <div class="album-item-row"><a>{'No albums'|translate}</a></div>

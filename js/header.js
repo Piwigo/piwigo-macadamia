@@ -56,7 +56,63 @@
     $('.sidebar-dropdown-menu').on('click', '.album-toggle', function (event) {
       event.preventDefault();
       event.stopPropagation();
-      $(this).toggleClass('open').closest('li').children('.sub-album-list').slideToggle(250);
+      var $toggle = $(this);
+      var $subalbums = $toggle.closest('li').children('.sub-album-list');
+      var isOpening = !$toggle.hasClass('open');
+      $toggle.toggleClass('open', isOpening);
+
+      if (!$subalbums.length) {
+        return;
+      }
+
+      if ($subalbums.data('loaded')) {
+        if (isOpening) {
+          $subalbums.stop(true, true).slideDown(250);
+        } else {
+          $subalbums.stop(true, true).slideUp(250);
+        }
+        return;
+      }
+
+      if (!isOpening) {
+        $subalbums.stop(true, true).slideUp(250);
+        return;
+      }
+
+      if ($subalbums.data('loading')) {
+        return;
+      }
+
+      var $menu = $toggle.closest('.sidebar-dropdown-menu');
+      var ajaxUrl = $menu.data('ajax-url') || 'index.php';
+      var errorMessage = $menu.data('load-error') || 'Unable to load subalbums';
+      var loadingMessage = $menu.data('load-message') || 'Loading subalbums';
+      var $statusRow = $('<li><div class="album-item-row"></div></li>');
+      $statusRow.find('.album-item-row').text(loadingMessage);
+      $subalbums.data('loading', true).empty().append($statusRow);
+
+      $.ajax({
+        url: ajaxUrl,
+        data: {
+          macadam_ajax_header_subalbums: $subalbums.data('category-id'),
+          depth: $subalbums.data('depth')
+        },
+        dataType: 'html'
+      }).done(function (html) {
+        $subalbums.html(html).data('loaded', true);
+        if ($toggle.hasClass('open')) {
+          $subalbums.stop(true, true).slideDown(250);
+        }
+      }).fail(function () {
+        var $errorRow = $('<li><div class="album-item-row"></div></li>');
+        $errorRow.find('.album-item-row').text(errorMessage);
+        $subalbums.empty().append($errorRow);
+        if ($toggle.hasClass('open')) {
+          $subalbums.stop(true, true).slideDown(250);
+        }
+      }).always(function () {
+        $subalbums.data('loading', false);
+      });
     });
   });
 }(window.jQuery));
