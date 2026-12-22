@@ -263,9 +263,16 @@
       </ul>
     </fieldset>
   </div>
-  <p>
-    <input class="submit" type="submit" value="{'Submit'|@translate}" name="submit_macadam">
-  </p>
+  <div class="savebar-footer">
+    <div class="savebar-footer-start"></div>
+    <div class="savebar-footer-end">
+      <div class="savebar-footer-block">
+        <button class="buttonLike" type="submit" name="submit_macadam">
+          <i class="icon-floppy"></i> {'Save Settings'|@translate}
+        </button>
+      </div>
+    </div>
+  </div>
 </form>
 
 {combine_script id='macadam.admin' load='footer' path='themes/macadamia/js/admin.js'}

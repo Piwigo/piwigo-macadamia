@@ -2,7 +2,18 @@
 
 global $conf;
 
+include_once(PHPWG_ROOT_PATH . 'admin/include/tabsheet.class.php');
 load_language('theme.lang', PHPWG_THEMES_PATH . 'macadamia/');
+
+$tabsheet = new tabsheet();
+$tabsheet->set_id('macadamia');
+$tabsheet->add(
+  'config',
+  l10n('Configuration'),
+  get_root_url() . 'admin.php?page=theme&amp;theme=macadamia'
+);
+$tabsheet->select(isset($_GET['tab']) ? $_GET['tab'] : 'config');
+$tabsheet->assign();
 
 $config_send = array();
 
