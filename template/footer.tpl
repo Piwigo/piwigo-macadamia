@@ -6,6 +6,9 @@
   {if isset($debug.TIME)}
     <!--{$debug.TIME} ({$debug.NB_QUERIES} SQL queries in {$debug.SQL_TIME})-->
   {/if}
+  {if isset($debug.QUERIES_LIST)}
+    <!--{$debug.QUERIES_LIST}-->
+  {/if}
 
   {get_combined_scripts load='footer'}
 
