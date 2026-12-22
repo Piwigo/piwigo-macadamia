@@ -1,14 +1,14 @@
 {if !empty($thumbnails)}
   {strip}
+    {assign var=thumbnail_layout_params value=$MACADAM_INDEX_LAYOUT_DERIVATIVE_PARAMS|default:$derivative_params}
     {html_style}
-    /* On conserve la compatibilité des tailles calculées si nécessaire */
     .thumbnails SPAN,
     .thumbnails .wrap2 A,
     .thumbnails LABEL {ldelim}
-    width: {$derivative_params->max_width()+2}px;
+    width: {$thumbnail_layout_params->max_width()+2}px;
     }
     .thumbnails .wrap2 {ldelim}
-    height: {$derivative_params->max_height()+3}px;
+    height: {$thumbnail_layout_params->max_height()+3}px;
     }
     {/html_style}
 
@@ -18,7 +18,7 @@
     {if !empty($category_thumbnails)}
       <p class="macadam-photos-grid-title">{'Photos'|@translate}</p>
     {/if}
-    <div class="macadam-photos-grid macadam-size-{$derivative_params->type}">
+    <div class="macadam-photos-grid macadam-size-{$thumbnail_layout_params->type}">
       {foreach from=$thumbnails item=thumbnail}
         {assign var=derivative value=$pwg->derivative($derivative_params, $thumbnail.src_image)}
         {if !$derivative->is_cached()}
@@ -36,7 +36,7 @@
           <div class="macadam-photo-infos">
             <div class="macadam-photo-text">
               <h4 class="photo-title" style="margin: 0; text-align: left;">
-                {if !empty($thumbnail.NAME)}{$thumbnail.NAME}{else}Sans titre{/if}
+                {if !empty($thumbnail.NAME)}{$thumbnail.NAME}{else}{'No title'|@translate}{/if}
               </h4>
 
               {if !empty($thumbnail.MACADAM_METADATA)}

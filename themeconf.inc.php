@@ -18,10 +18,13 @@ if ('cloud' == $conf['tags_default_display_mode'])
 {
   $conf['tags_default_display_mode'] = 'letters';
 }
+
 load_language('theme.lang', PHPWG_THEMES_PATH . 'macadamia/');
 add_event_handler('loc_begin_index', 'macadam_ajax_subalbums');
 add_event_handler('loc_begin_index', 'macadam_ajax_header_subalbums');
 add_event_handler('loc_begin_index', 'macadam_get_header_albums');
+add_event_handler('get_index_derivative_params', 'macadam_get_index_derivative_params', EVENT_HANDLER_PRIORITY_NEUTRAL + 1);
+add_event_handler('loc_end_index', 'macadam_set_device_pixel_ratio_cookie');
 add_event_handler('loc_begin_index', 'macadam_assign_posted_calendar_url');
 add_event_handler('loc_begin_index', 'macadam_redirect_calendar_to_latest_month');
 add_event_handler('loc_begin_index', 'macadam_assign_calendar_thumbnails');
@@ -919,6 +922,55 @@ function macadam_redirect_calendar_to_latest_month()
       array('start')
     )
   );
+}
+
+/**
+ * Selects a double-resolution derivative for photo thumbnails on HDPI screens.
+ */
+function macadam_get_index_derivative_params($derivative_params)
+{
+  global $template;
+
+  $template->assign('MACADAM_INDEX_LAYOUT_DERIVATIVE_PARAMS', $derivative_params);
+
+  $device_pixel_ratio = isset($_COOKIE['macadam_device_pixel_ratio'])
+    && is_numeric($_COOKIE['macadam_device_pixel_ratio'])
+    ? floatval($_COOKIE['macadam_device_pixel_ratio'])
+    : 1;
+
+  if ($device_pixel_ratio < 1.5
+    || $derivative_params->max_width() >= 1000
+    || $derivative_params->max_height() >= 700) {
+    return $derivative_params;
+  }
+
+  $sizing = $derivative_params->sizing;
+  $min_width = isset($sizing->min_size[0]) ? intval($sizing->min_size[0]) * 2 : null;
+  $min_height = isset($sizing->min_size[1]) ? intval($sizing->min_size[1]) * 2 : null;
+  $hdpi_params = ImageStdParams::get_custom(
+    $derivative_params->max_width() * 2,
+    $derivative_params->max_height() * 2,
+    $sizing->max_crop,
+    $min_width,
+    $min_height
+  );
+  $hdpi_params->sharpen = $derivative_params->sharpen;
+  $hdpi_params->last_mod_time = $derivative_params->last_mod_time;
+
+  return $hdpi_params;
+}
+
+/**
+ * Records the browser pixel ratio for choosing the derivative on later requests.
+ */
+function macadam_set_device_pixel_ratio_cookie()
+{
+  global $template;
+
+  $cookie_path = json_encode(cookie_path());
+  $script = 'try { document.cookie = "macadam_device_pixel_ratio=" + '
+    . '(window.devicePixelRatio || 1) + "; path=" + ' . $cookie_path . '; } catch (e) {}';
+  $template->block_footer_script(null, $script);
 }
 
 /**
