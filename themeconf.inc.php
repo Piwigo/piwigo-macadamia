@@ -18,7 +18,6 @@ if ('cloud' == $conf['tags_default_display_mode'])
 {
   $conf['tags_default_display_mode'] = 'letters';
 }
-
 load_language('theme.lang', PHPWG_THEMES_PATH . 'macadamia/');
 add_event_handler('loc_begin_index', 'macadam_ajax_subalbums');
 add_event_handler('loc_begin_index', 'macadam_ajax_header_subalbums');
@@ -1113,52 +1112,70 @@ function macadam_smarty_has_photos($params, $smarty)
 }
 
 /**
- * Finds a few extra photos for the related-photo section.
- *
- * A template gives it albums ID and the photos currently being shown. It
- * looks in those albums and their child albums, keeps only photos the user can
- * access, skips the current photos, and returns the two newest matches.
+ * Finds two extra photos for each album using one database query for the batch.
  */
 function macadam_smarty_get_extra_images($params, $smarty)
 {
   global $user;
 
-  $cat_id = isset($params['cat_id']) ? intval($params['cat_id']) : 0;
-  $main_img_id = isset($params['main_img_id']) ? intval($params['main_img_id']) : 0;
+  $albums = isset($params['albums']) && is_array($params['albums'])
+    ? $params['albums']
+    : array();
+  $extra_images_by_album = array();
+  $album_queries = array();
 
-  $extra_images = array();
+  foreach ($albums as $album) {
+    if (!isset($album['id'])) {
+      continue;
+    }
 
-  if ($cat_id > 0) {
-    $query = '
-SELECT DISTINCT i.id, i.path, i.representative_ext, i.date_available
+    $album_id = intval($album['id']);
+    if ($album_id < 1) {
+      continue;
+    }
+
+    $main_img_id = isset($album['representative_picture_id'])
+      ? intval($album['representative_picture_id'])
+      : 0;
+    $extra_images_by_album[$album_id] = array();
+
+    $album_queries[] = '
+(SELECT DISTINCT ' . $album_id . ' AS album_id, i.id, i.path, i.representative_ext, i.date_available
   FROM ' . IMAGE_CATEGORY_TABLE . ' ic
     INNER JOIN ' . IMAGES_TABLE . ' i ON i.id = ic.image_id
     INNER JOIN ' . CATEGORIES_TABLE . ' c ON c.id = ic.category_id
-    INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' uc ON c.id = uc.cat_id AND uc.user_id = ' . $user['id'] . '
-  WHERE (c.id = ' . $cat_id . '
-         OR c.uppercats LIKE "' . $cat_id . ',%"
-         OR c.uppercats LIKE "%,' . $cat_id . ',%"
-         OR c.uppercats LIKE "%,' . $cat_id . '")
+    INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' uc ON c.id = uc.cat_id AND uc.user_id = ' . intval($user['id']) . '
+  WHERE (c.id = ' . $album_id . '
+         OR c.uppercats LIKE "' . $album_id . ',%"
+         OR c.uppercats LIKE "%,' . $album_id . ',%"
+         OR c.uppercats LIKE "%,' . $album_id . '")
     AND i.id != ' . $main_img_id . '
   ORDER BY i.date_available DESC
   LIMIT 2
-;';
+)';
+  }
+
+  if (!empty($album_queries)) {
+    $query = implode("\nUNION ALL\n", $album_queries) . ';';
     $result = pwg_query($query);
     while ($row = pwg_db_fetch_assoc($result)) {
-      if (!empty($row['path']) && class_exists('SrcImage')) {
-        $extra_images[] = array(
-          'src_image' => new SrcImage(array(
-            'id' => $row['id'],
-            'path' => $row['path'],
-            'representative_ext' => $row['representative_ext']
-          )),
-        );
+      $album_id = intval($row['album_id']);
+      if (!isset($extra_images_by_album[$album_id]) || empty($row['path']) || !class_exists('SrcImage')) {
+        continue;
       }
+
+      $extra_images_by_album[$album_id][] = array(
+        'src_image' => new SrcImage(array(
+          'id' => $row['id'],
+          'path' => $row['path'],
+          'representative_ext' => $row['representative_ext']
+        )),
+      );
     }
   }
 
   if (isset($params['assign'])) {
-    $smarty->assign($params['assign'], $extra_images);
+    $smarty->assign($params['assign'], $extra_images_by_album);
   }
 }
 

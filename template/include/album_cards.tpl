@@ -1,6 +1,8 @@
 {define_derivative name='macadam_album_main_derivative_params' width=432 height=432 crop=true}
 {define_derivative name='macadam_album_extra_derivative_params' width=160 height=160 crop=true}
 
+{macadam_get_extra_images albums=$albums assign="extra_images_by_album"}
+
 {foreach from=$albums item=cat}
   <div class="album-wrapper{if $depth > 0} is-sub-album{/if}">
     {assign var=derivative value=null}
@@ -9,9 +11,9 @@
       {assign var=derivative value=$pwg->derivative($macadam_album_main_derivative_params, $cat.representative.src_image)}
     {/if}
 
-    {macadam_get_extra_images cat_id=$cat.id main_img_id=$main_img_id assign="extra_images"}
     {assign var=extra_derivative_1 value=null}
     {assign var=extra_derivative_2 value=null}
+    {assign var=extra_images value=$extra_images_by_album[$cat.id]|default:[]}
     {if isset($extra_images[0])}
       {assign var=extra_derivative_1 value=$pwg->derivative($macadam_album_extra_derivative_params, $extra_images[0].src_image)}
     {/if}
