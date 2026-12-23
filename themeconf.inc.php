@@ -2,7 +2,7 @@
 
 /*
 Theme Name: macadamia
-Version: 17.e
+Version: auto
 Description: DAM
 Theme URI: http://piwigo.org/ext/extension_view.php?eid=347
 Author: Piwigo Team
