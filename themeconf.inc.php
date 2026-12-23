@@ -47,6 +47,685 @@ add_event_handler('loc_begin_picture', 'macadam_assign_layout');
 add_event_handler('loc_begin_page_header', 'macadam_assign_layout');
 add_event_handler('ws_add_methods', 'macadam_ws_add_methods');
 
+/* ==========================================================================
+ * GLOBAL - Theme-wide configuration and shared helpers
+ * ==========================================================================
+ */
+
+/**
+ * Gets the layout and header settings used by the theme.
+ *
+ * It runs on album pages, photo pages, and the page header. It reads the
+ * saved Macadam options, chooses grid or list mode, and sends the values to
+ * Smarty. If a header photo was chosen, it checks that the current user can
+ * see it before using it.
+ */
+function macadam_assign_layout()
+{
+  global $conf, $template, $user, $page;
+
+  $options = isset($conf['macadam']) ? safe_unserialize($conf['macadam']) : array();
+  $default_layout = (is_array($options) && isset($options['default_layout']))
+    ? $options['default_layout']
+    : 'grid';
+
+  if (!in_array($default_layout, array('grid', 'list'), true)) {
+    $default_layout = 'grid';
+  }
+
+  $template->assign('MACADAM_DEFAULT_LAYOUT', $default_layout);
+
+  $color_scheme = (is_array($options) && isset($options['color_scheme']))
+    ? $options['color_scheme']
+    : 'blue';
+  if (!in_array($color_scheme, array('blue', 'green', 'orange', 'pink', 'bluenight', 'grayscale'), true)) {
+    $color_scheme = 'blue';
+  }
+  $template->assign('MACADAM_COLOR_SCHEME', $color_scheme);
+
+  $header_image_url = '';
+  $header_image_id = isset($options['header_image_id']) ? intval($options['header_image_id']) : 0;
+  if ($header_image_id > 0) {
+    $query = '
+SELECT i.id, i.path, i.representative_ext
+  FROM ' . IMAGES_TABLE . ' i
+    INNER JOIN ' . IMAGE_CATEGORY_TABLE . ' ic ON ic.image_id = i.id
+    INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' uc ON uc.cat_id = ic.category_id
+  WHERE i.id = ' . $header_image_id . '
+    AND uc.user_id = ' . intval($user['id']) . '
+  LIMIT 1
+;';
+    $result = pwg_query($query);
+    if ($result && $row = pwg_db_fetch_assoc($result)) {
+      $header_image_url = DerivativeImage::url(IMG_LARGE, new SrcImage($row));
+    }
+  }
+
+  $template->assign('MACADAM_HEADER_IMAGE_URL', $header_image_url);
+
+  $header_height_mode = (isset($options['header_height_mode'])
+    && $options['header_height_mode'] === 'fullscreen') ? 'fullscreen' : 'pixels';
+  $header_height = isset($options['header_height']) ? intval($options['header_height']) : 250;
+  $header_height = min(2000, max(100, $header_height));
+  $template->assign('MACADAM_HEADER_HEIGHT', !empty($page['is_homepage'])
+    ? ($header_height_mode === 'fullscreen' ? '100vh' : $header_height . 'px')
+    : '250px');
+}
+
+/**
+ * Makes the Macadam helpers available in Smarty templates.
+ *
+ * This is hooked to a few page events because different pages can render
+ * templates in different ways. The small flag stops the helpers from being
+ * registered twice. It uses the newer Smarty method when available and keeps
+ * the older method for older Piwigo versions.
+ */
+function macadam_register_smarty_functions()
+{
+  global $template;
+
+  static $registered = false;
+  if ($registered) {
+    return;
+  }
+
+  $smarty = method_exists($template, 'get_smarty') ? $template->get_smarty() : $template->smarty;
+  if (!$smarty) {
+    return;
+  }
+
+  if (method_exists($smarty, 'registerPlugin')) {
+    $smarty->registerPlugin('function', 'macadam_get_extra_images', 'macadam_smarty_get_extra_images');
+    $smarty->registerPlugin('function', 'macadam_has_photos', 'macadam_smarty_has_photos');
+  } else {
+    $smarty->register_function('macadam_get_extra_images', 'macadam_smarty_get_extra_images');
+    $smarty->register_function('macadam_has_photos', 'macadam_smarty_has_photos');
+  }
+
+  $registered = true;
+}
+
+/**
+ * Tells a template if the current page has any photos.
+ *
+ * It is used as the macadam_has_photos Smarty helper. The helper checks
+ * Piwigo's page items and can put the true/false result into a Smarty
+ * variable when the template gives it an assign name.
+ */
+function macadam_smarty_has_photos($params, $smarty)
+{
+  global $page;
+  $has_photos = !empty($page['items']);
+  if (isset($params['assign'])) {
+    $smarty->assign($params['assign'], $has_photos);
+  }
+}
+
+/**
+ * Finds two extra photos for each album using one database query for the batch.
+ */
+function macadam_smarty_get_extra_images($params, $smarty)
+{
+  global $user;
+
+  $albums = isset($params['albums']) && is_array($params['albums'])
+    ? $params['albums']
+    : array();
+  $extra_images_by_album = array();
+  $album_queries = array();
+
+  foreach ($albums as $album) {
+    if (!isset($album['id'])) {
+      continue;
+    }
+
+    $album_id = intval($album['id']);
+    if ($album_id < 1) {
+      continue;
+    }
+
+    $main_img_id = isset($album['representative_picture_id'])
+      ? intval($album['representative_picture_id'])
+      : 0;
+    $extra_images_by_album[$album_id] = array();
+
+    $album_queries[] = '
+(SELECT DISTINCT ' . $album_id . ' AS album_id, i.id, i.path, i.representative_ext, i.date_available
+  FROM ' . IMAGE_CATEGORY_TABLE . ' ic
+    INNER JOIN ' . IMAGES_TABLE . ' i ON i.id = ic.image_id
+    INNER JOIN ' . CATEGORIES_TABLE . ' c ON c.id = ic.category_id
+    INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' uc ON c.id = uc.cat_id AND uc.user_id = ' . intval($user['id']) . '
+  WHERE (c.id = ' . $album_id . '
+         OR c.uppercats LIKE "' . $album_id . ',%"
+         OR c.uppercats LIKE "%,' . $album_id . ',%"
+         OR c.uppercats LIKE "%,' . $album_id . '")
+    AND i.id != ' . $main_img_id . '
+  ORDER BY i.date_available DESC
+  LIMIT 2
+)';
+  }
+
+  if (!empty($album_queries)) {
+    $query = implode("\nUNION ALL\n", $album_queries) . ';';
+    $result = pwg_query($query);
+    while ($row = pwg_db_fetch_assoc($result)) {
+      $album_id = intval($row['album_id']);
+      if (!isset($extra_images_by_album[$album_id]) || empty($row['path']) || !class_exists('SrcImage')) {
+        continue;
+      }
+
+      $extra_images_by_album[$album_id][] = array(
+        'src_image' => new SrcImage(array(
+          'id' => $row['id'],
+          'path' => $row['path'],
+          'representative_ext' => $row['representative_ext']
+        )),
+      );
+    }
+  }
+
+  if (isset($params['assign'])) {
+    $smarty->assign($params['assign'], $extra_images_by_album);
+  }
+}
+
+function macadam_assign_share_album_data()
+{
+  global $template, $pwg_loaded_plugins;
+
+  $sharealbum_links = array();
+  $sharealbum_active = false;
+
+  if (isset($pwg_loaded_plugins['ShareAlbum'])) {
+    $sharealbum_active = true;
+
+    $query_share = "SELECT cat, code FROM " . SHAREALBUM_TABLE;
+    $result_share = pwg_query($query_share);
+
+    if ($result_share) {
+      while ($row_share = pwg_db_fetch_assoc($result_share)) {
+        $sharealbum_links[$row_share['cat']] = sharealbum_get_shareable_url($row_share['code']);
+      }
+    }
+  }
+
+  $template->assign(array(
+    'SHAREALBUM_ACTIVE' => $sharealbum_active,
+    'SHAREALBUM_LINKS'  => $sharealbum_links,
+  ));
+}
+
+/**
+ * Adds the presentation fields used by the album templates to a category row.
+ */
+function macadam_prepare_album_row($row)
+{
+  $row['URL'] = make_index_url(array('category' => $row));
+  $row['NAME'] = $row['name'];
+  $row['DESCRIPTION'] = $row['comment'];
+  $row['nb_images'] = $row['count_images'];
+  $row['id_UP'] = $row['id_uppercat'];
+  $row['TN_ALT'] = htmlspecialchars($row['name']);
+  $row['representative_picture_id'] = $row['img_id'];
+
+  if (!empty($row['path']) && class_exists('SrcImage')) {
+    $row['representative'] = array(
+      'src_image' => new SrcImage(array(
+        'id' => $row['img_id'],
+        'path' => $row['path'],
+        'representative_ext' => $row['representative_ext']
+      )),
+    );
+  }
+
+  return $row;
+}
+
+/**
+ * Loads only root albums or the direct children of an accessible album.
+ */
+function macadam_get_visible_album_rows($parent_id = null)
+{
+  global $user, $conf;
+
+  $empty_condition = !empty($conf['display_empty_categories']) ? '' : ' AND uc.count_images > 0';
+  $parent_empty_condition = !empty($conf['display_empty_categories'])
+    ? ''
+    : ' AND parent_uc.count_images > 0';
+  $parent_condition = '';
+
+  if (null === $parent_id) {
+    $parent_condition = '
+    AND (
+      c.id_uppercat IS NULL
+      OR c.id_uppercat = 0
+      OR NOT EXISTS (
+        SELECT 1
+          FROM ' . CATEGORIES_TABLE . ' parent
+            INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' parent_uc
+              ON parent_uc.cat_id = parent.id AND parent_uc.user_id = ' . intval($user['id']) . '
+        WHERE parent.id = c.id_uppercat
+          AND parent.visible = \'true\'
+      ' . $parent_empty_condition . '
+      )
+    )';
+  } else {
+    $parent_id = intval($parent_id);
+    if ($parent_id < 1) {
+      return false;
+    }
+
+    $parent_query = '
+SELECT c.id
+  FROM ' . CATEGORIES_TABLE . ' c
+    INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' uc ON uc.cat_id = c.id AND uc.user_id = ' . intval($user['id']) . '
+  WHERE c.id = ' . $parent_id . '
+    AND c.visible = \'true\'
+  LIMIT 1
+;';
+    $parent_result = pwg_query($parent_query);
+    if (!$parent_result || !pwg_db_fetch_assoc($parent_result)) {
+      return false;
+    }
+
+    $parent_condition = ' AND c.id_uppercat = ' . $parent_id;
+  }
+
+  $query = '
+SELECT c.id, c.name, c.permalink, c.id_uppercat, c.comment, uc.count_images, uc.count_categories,
+       i.id AS img_id, i.path, i.representative_ext
+  FROM ' . CATEGORIES_TABLE . ' c
+    INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' uc ON c.id = uc.cat_id AND uc.user_id = ' . intval($user['id']) . '
+    LEFT JOIN ' . IMAGES_TABLE . ' i ON i.id = c.representative_picture_id
+  WHERE c.visible = \'true\'' . $parent_condition . $empty_condition . '
+  ORDER BY c.global_rank
+;';
+  $result = pwg_query($query);
+
+  $albums = array();
+  while ($row = pwg_db_fetch_assoc($result)) {
+    $albums[] = macadam_prepare_album_row($row);
+  }
+
+  return $albums;
+}
+
+/**
+ * Loads the full category tree for the explicitly requested table of contents.
+ */
+function macadam_get_visible_album_tree()
+{
+  global $user, $conf;
+
+  $empty_condition = !empty($conf['display_empty_categories']) ? '' : ' AND uc.count_images > 0';
+  $query = '
+SELECT c.id, c.name, c.permalink, c.id_uppercat, c.comment, uc.count_images, uc.count_categories,
+       i.id AS img_id, i.path, i.representative_ext
+  FROM ' . CATEGORIES_TABLE . ' c
+    INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' uc ON c.id = uc.cat_id AND uc.user_id = ' . intval($user['id']) . '
+    LEFT JOIN ' . IMAGES_TABLE . ' i ON i.id = c.representative_picture_id
+  WHERE c.visible = \'true\'' . $empty_condition . '
+  ORDER BY c.global_rank
+;';
+  $result = pwg_query($query);
+
+  $albums_by_id = array();
+  while ($row = pwg_db_fetch_assoc($result)) {
+    $row = macadam_prepare_album_row($row);
+    $row['sub_albums'] = array();
+    $albums_by_id[$row['id']] = $row;
+  }
+
+  $root_albums = array();
+  foreach ($albums_by_id as $id => &$album) {
+    if (empty($album['id_uppercat']) || !isset($albums_by_id[$album['id_uppercat']])) {
+      $root_albums[$id] = &$album;
+    } else {
+      $albums_by_id[$album['id_uppercat']]['sub_albums'][] = &$album;
+    }
+  }
+  unset($album);
+
+  return $root_albums;
+}
+
+/**
+ * Renders an album-list fragment for an AJAX expansion.
+ */
+function macadam_send_album_fragment($handle, $filename, $albums, $depth)
+{
+  global $template;
+
+  $template->assign(array(
+    'albums' => $albums,
+    'depth' => $depth,
+  ));
+  $template->set_filename($handle, $filename);
+  $html = $template->parse($handle, true);
+  header('Content-Type: text/html; charset=utf-8');
+  echo $html;
+  exit;
+}
+
+/**
+ * Prepares the root albums and other links shown in the theme header.
+ */
+function macadam_get_header_albums()
+{
+  global $template, $user, $conf, $pwg_loaded_plugins;
+
+  if (isset($GLOBALS['macadam_albums_loaded'])) {
+    return;
+  }
+  $GLOBALS['macadam_albums_loaded'] = true;
+
+  macadam_assign_share_album_data();
+
+  $header_contact = null;
+  if (isset($pwg_loaded_plugins['ContactForm'])) {
+    $header_contact = array(
+      'TITLE' => l10n('Contact'),
+      'NAME'  => l10n('Contact'),
+      'URL'   => get_root_url() . 'index.php?/contact',
+    );
+  }
+  $template->assign('MACADAM_HEADER_CONTACT', $header_contact);
+
+  $header_albums = macadam_get_visible_album_rows();
+  $total_images = 0;
+  foreach ($header_albums as $album) {
+    $total_images += $album['count_images'];
+  }
+
+  $empty_condition = !empty($conf['display_empty_categories']) ? '' : ' AND uc.count_images > 0';
+  $query_total_albums = '
+SELECT COUNT(*) AS album_count
+  FROM ' . CATEGORIES_TABLE . ' c
+    INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' uc ON uc.cat_id = c.id AND uc.user_id = ' . intval($user['id']) . '
+  WHERE c.visible = \'true\'' . $empty_condition . '
+;';
+  $result_total_albums = pwg_query($query_total_albums);
+  $total_album_row = pwg_db_fetch_assoc($result_total_albums);
+  $total_albums = $total_album_row ? intval($total_album_row['album_count']) : 0;
+
+  $template->assign('MACADAM_HEADER_ALBUMS', $header_albums);
+  $template->assign('MACADAM_TOTAL_ALBUMS', $total_albums);
+  $template->assign('MACADAM_TOTAL_IMAGES', $total_images);
+
+  $query_tags = 'SELECT id, name, url_name FROM ' . TAGS_TABLE . ' ORDER BY name ASC;';
+  $result_tags = pwg_query($query_tags);
+  $header_tags = array();
+  while ($row = pwg_db_fetch_assoc($result_tags)) {
+    $row['URL'] = make_index_url(array('tags' => array($row)));
+    $header_tags[] = $row;
+  }
+  $template->assign('MACADAM_HEADER_TAGS', $header_tags);
+
+  $query_favs = '
+SELECT i.id, i.name, i.file
+  FROM ' . FAVORITES_TABLE . ' uf
+    INNER JOIN ' . IMAGES_TABLE . ' i ON i.id = uf.image_id
+  WHERE uf.user_id = ' . $user['id'] . '
+  ORDER BY i.date_available DESC
+  LIMIT 10
+;';
+  $result_favs = pwg_query($query_favs);
+  $header_favorites = array();
+  while ($row = pwg_db_fetch_assoc($result_favs)) {
+    $name = !empty($row['name']) ? $row['name'] : $row['file'];
+    $url = make_picture_url(array('image_id' => $row['id']));
+    $header_favorites[] = array('name' => $name, 'URL' => $url);
+  }
+  $template->assign('MACADAM_HEADER_FAVORITES', $header_favorites);
+}
+
+/**
+ * Renders one visible level of album cards for the lazy album expansion.
+ */
+function macadam_ajax_subalbums()
+{
+  global $template, $user;
+
+  if (!isset($_GET['macadam_ajax_subalbums'])) {
+    return;
+  }
+
+  $parent_id = is_scalar($_GET['macadam_ajax_subalbums'])
+    ? intval($_GET['macadam_ajax_subalbums'])
+    : 0;
+  $albums = macadam_get_visible_album_rows($parent_id);
+
+  if (false === $albums) {
+    http_response_code(404);
+    exit;
+  }
+
+  $depth = isset($_GET['depth']) && is_scalar($_GET['depth'])
+    ? intval($_GET['depth'])
+    : 1;
+  $depth = min(20, max(1, $depth));
+
+  macadam_register_smarty_functions();
+  macadam_assign_share_album_data();
+
+  if (isset($user['status']) && in_array($user['status'], array('admin', 'webmaster'), true)) {
+    $template->assign('U_ADMIN', get_root_url() . 'admin.php');
+  }
+
+  macadam_send_album_fragment('macadam_subalbums', 'include/album_cards.tpl', $albums, $depth);
+}
+
+/**
+ * Renders one visible level of album links for the sidebar.
+ */
+function macadam_ajax_header_subalbums()
+{
+  if (!isset($_GET['macadam_ajax_header_subalbums'])) {
+    return;
+  }
+
+  $parent_id = is_scalar($_GET['macadam_ajax_header_subalbums'])
+    ? intval($_GET['macadam_ajax_header_subalbums'])
+    : 0;
+  $albums = macadam_get_visible_album_rows($parent_id);
+
+  if (false === $albums) {
+    http_response_code(404);
+    exit;
+  }
+
+  $depth = isset($_GET['depth']) && is_scalar($_GET['depth'])
+    ? intval($_GET['depth'])
+    : 1;
+  $depth = min(20, max(1, $depth));
+
+  macadam_send_album_fragment('macadam_header_subalbums', 'include/header_album_list.tpl', $albums, $depth);
+}
+
+/* ==========================================================================
+ * INDEX - Album pages, thumbnails and table of contents
+ * ==========================================================================
+ */
+
+/**
+ * Selects a double-resolution derivative for photo thumbnails on HDPI screens.
+ */
+function macadam_get_index_derivative_params($derivative_params)
+{
+  global $template;
+
+  $template->assign('MACADAM_INDEX_LAYOUT_DERIVATIVE_PARAMS', $derivative_params);
+
+  $device_pixel_ratio = isset($_COOKIE['macadam_device_pixel_ratio'])
+    && is_numeric($_COOKIE['macadam_device_pixel_ratio'])
+    ? floatval($_COOKIE['macadam_device_pixel_ratio'])
+    : 1;
+
+  if ($device_pixel_ratio < 1.5
+    || $derivative_params->max_width() >= 1000
+    || $derivative_params->max_height() >= 700) {
+    return $derivative_params;
+  }
+
+  $sizing = $derivative_params->sizing;
+  $min_width = isset($sizing->min_size[0]) ? intval($sizing->min_size[0]) * 2 : null;
+  $min_height = isset($sizing->min_size[1]) ? intval($sizing->min_size[1]) * 2 : null;
+  $hdpi_params = ImageStdParams::get_custom(
+    $derivative_params->max_width() * 2,
+    $derivative_params->max_height() * 2,
+    $sizing->max_crop,
+    $min_width,
+    $min_height
+  );
+  $hdpi_params->sharpen = $derivative_params->sharpen;
+  $hdpi_params->last_mod_time = $derivative_params->last_mod_time;
+
+  return $hdpi_params;
+}
+
+/**
+ * Records the browser pixel ratio for choosing the derivative on later requests.
+ */
+function macadam_set_device_pixel_ratio_cookie()
+{
+  global $template;
+
+  $cookie_path = json_encode(cookie_path());
+  $script = 'try { document.cookie = "macadam_device_pixel_ratio=" + '
+    . '(window.devicePixelRatio || 1) + "; path=" + ' . $cookie_path . '; } catch (e) {}';
+  $template->block_footer_script(null, $script);
+}
+
+/**
+ * Adds the selected extra information below album thumbnails.
+ *
+ * Piwigo calls this after it has made the thumbnail list. The function reads
+ * the Macadam settings, loads the file size, dates, and author in one query,
+ * then adds the chosen values as MACADAM_METADATA. The album templates can
+ * display that data without changing Piwigo's normal thumbnail fields.
+ */
+function macadam_get_thumbnail_details($tpl_thumbnails)
+{
+  global $conf;
+
+  if (!is_array($tpl_thumbnails) || empty($tpl_thumbnails)) {
+    return $tpl_thumbnails;
+  }
+
+  $thumbnail_metadata_fields = array('format', 'filesize', 'date_creation', 'author', 'date_available');
+  $options = isset($conf['macadam']) ? safe_unserialize($conf['macadam']) : array();
+  $thumbnail_metadata = is_array($options) && isset($options['thumbnail_metadata'])
+    && is_array($options['thumbnail_metadata'])
+    ? array_values(array_intersect($thumbnail_metadata_fields, $options['thumbnail_metadata']))
+    : array('format', 'filesize');
+
+  $image_ids = array();
+  foreach ($tpl_thumbnails as $thumb) {
+    if (isset($thumb['id'])) {
+      $image_ids[] = $thumb['id'];
+    }
+  }
+
+  if (empty($image_ids)) {
+    return $tpl_thumbnails;
+  }
+
+  $query = '
+SELECT id, file, filesize, date_creation, author, date_available
+  FROM ' . IMAGES_TABLE . '
+  WHERE id IN (' . implode(',', $image_ids) . ')
+;';
+  $result = pwg_query($query);
+  $details = array();
+  while ($row = pwg_db_fetch_assoc($result)) {
+    $details[$row['id']] = $row;
+  }
+
+  foreach ($tpl_thumbnails as &$thumb) {
+    if (isset($thumb['id']) && isset($details[$thumb['id']])) {
+      $file = $details[$thumb['id']]['file'];
+      $metadata = array();
+      if (in_array('format', $thumbnail_metadata, true)) {
+        $metadata['format'] = strtoupper(pathinfo($file, PATHINFO_EXTENSION));
+      }
+
+      $filesize = $details[$thumb['id']]['filesize'];
+      if (in_array('filesize', $thumbnail_metadata, true) && is_numeric($filesize) && $filesize > 0) {
+        $metadata['filesize'] = ($filesize > 1024) ? round($filesize / 1024, 1) . ' MB' : $filesize . ' KB';
+      }
+      if (in_array('date_creation', $thumbnail_metadata, true)
+        && !empty($details[$thumb['id']]['date_creation'])) {
+        $metadata['date_creation'] = format_date(
+          $details[$thumb['id']]['date_creation'],
+          array('day', 'month', 'year')
+        );
+      }
+      if (in_array('author', $thumbnail_metadata, true)
+        && !empty($details[$thumb['id']]['author'])) {
+        $metadata['author'] = $details[$thumb['id']]['author'];
+      }
+      if (in_array('date_available', $thumbnail_metadata, true)
+        && !empty($details[$thumb['id']]['date_available'])) {
+        $metadata['date_available'] = format_date(
+          $details[$thumb['id']]['date_available'],
+          array('day', 'month', 'year')
+        );
+      }
+      $thumb['MACADAM_METADATA'] = array_values(array_filter($metadata));
+    }
+  }
+  unset($thumb);
+
+  return $tpl_thumbnails;
+}
+
+/**
+ * Recognizes the theme's table-of-content page.
+ *
+ * It runs when an index page starts and checks the requested page name. When
+ * it finds table_of_content, it fills in the page values that Piwigo and the
+ * theme need, including the section name, title, and body ID.
+ */
+function macadam_toc_section_init()
+{
+  global $tokens, $page;
+  if (isset($tokens[0]) && $tokens[0] == 'table_of_content') {
+    $page['section'] = 'table_of_content';
+    $page['title'] = 'Table of content';
+    $page['body_id'] = 'theTableOfContentPage';
+    $page['is_external'] = true;
+    $page['is_homepage'] = false;
+  }
+}
+
+/**
+ * Displays the table of content inside Piwigo's normal page layout.
+ *
+ * It only runs after macadam_toc_section_init has found the right page. It
+ * loads the complete tree for this page, gives the template empty category
+ * and thumbnail lists, renders table_of_content.tpl, and sets CONTENT.
+ */
+function macadam_toc_page()
+{
+  global $template, $page;
+
+  if (isset($page['section']) && $page['section'] == 'table_of_content') {
+    $template->assign(array(
+      'CATEGORIES' => array(),
+      'THUMBNAILS' => array(),
+      'MACADAM_TOC_ALBUMS' => macadam_get_visible_album_tree(),
+    ));
+
+    $template->set_filename('tableofcontent', 'table_of_content.tpl');
+    $template->assign_var_from_handle('CONTENT', 'tableofcontent');
+  }
+}
+
+/* ==========================================================================
+ * PICTURE - Photo pages and carousel
+ * ==========================================================================
+ */
+
 /**
  * Loads the menu on photo pages.
  */
@@ -59,6 +738,192 @@ function macadam_load_picture_menubar()
     include_once(PHPWG_ROOT_PATH . 'include/menubar.inc.php');
   }
 }
+
+/**
+ * Builds the small photo list shown below a picture.
+ *
+ * It runs at the end of a picture page and uses the image IDs already chosen
+ * by Piwigo. It loads the needed data in one query, keeps the same order, and
+ * makes both small and large image URLs. The picture template reads the final
+ * MACADAM_THUMBS list to draw the thumbnail strip.
+ */
+function macadam_get_picture_thumbnails()
+{
+  global $template, $page;
+
+  if (empty($page['items'])) {
+    return;
+  }
+
+  include_once(PHPWG_ROOT_PATH . 'include/functions_picture.inc.php');
+
+  $ordered_items = array_values(array_filter(
+    array_map('intval', $page['items']),
+    function ($id) { return $id > 0; }
+  ));
+  $current_index = array_search(intval($page['image_id']), $ordered_items, true);
+  if ($current_index === false) {
+    $current_index = 0;
+  }
+
+  $window_start = max(0, $current_index - 25);
+  $window_end = min(count($ordered_items), $current_index + 26);
+  $window_items = array_slice($ordered_items, $window_start, $window_end - $window_start);
+  $macadam_thumbs = array();
+
+  $query = '
+SELECT id, name, file, path
+  FROM ' . IMAGES_TABLE . '
+  WHERE id IN (' . implode(',', $window_items) . ')
+;';
+  $result = pwg_query($query);
+
+  $images_data = array();
+  while ($row = pwg_db_fetch_assoc($result)) {
+    $images_data[$row['id']] = $row;
+  }
+
+  foreach ($window_items as $img_id) {
+    if (!isset($images_data[$img_id])) {
+      continue;
+    }
+
+    $img = $images_data[$img_id];
+    $picture_params = array('image_id' => $img['id']);
+    if (isset($page['category'])) {
+      $picture_params['category'] = $page['category'];
+    } elseif (isset($page['search'])) {
+      $picture_params['search'] = $page['search'];
+    } elseif (isset($page['tags'])) {
+      $picture_params['tags'] = $page['tags'];
+    } elseif (isset($page['list'])) {
+      $picture_params['list'] = $page['list'];
+    }
+    $url = make_picture_url($picture_params);
+
+    if (class_exists('SrcImage')) {
+      $src_image = new SrcImage($img);
+      $derivative = new DerivativeImage(IMG_THUMB, $src_image);
+      $src_url = $derivative->get_url();
+      $full_derivative = new DerivativeImage(IMG_LARGE, $src_image);
+      $full_src_url = $full_derivative->get_url();
+    } else {
+      $src_url = preg_replace('#^./#', '', $img['path']);
+      $full_src_url = $src_url;
+    }
+
+    $macadam_thumbs[] = array(
+      'id' => $img['id'],
+      'TITLE' => !empty($img['name']) ? $img['name'] : $img['file'],
+      'URL' => $url,
+      'SRC' => $src_url,
+      'FULL_SRC' => $full_src_url,
+    );
+  }
+
+  $template->assign(array(
+    'MACADAM_THUMBS' => $macadam_thumbs,
+    'MACADAM_ITEM_IDS' => json_encode($ordered_items),
+    'MACADAM_CATEGORY_ID' => isset($page['category']['id']) ? intval($page['category']['id']) : 0,
+    'MACADAM_SEARCH_ID' => isset($page['search']) ? strval($page['search']) : '',
+    'MACADAM_WINDOW_START' => $window_start,
+    'MACADAM_WINDOW_END' => $window_end - 1,
+  ));
+}
+
+/**
+ * Register the small API used to lazily expand the picture carousel.
+ */
+function macadam_ws_add_methods($arr)
+{
+  $service = &$arr[0];
+
+  $service->addMethod(
+    'macadamia.images.getWindow',
+    'macadam_ws_get_image_window',
+    array(
+      'ids' => array(),
+      'offset' => array('type' => WS_TYPE_INT, 'default' => 0),
+      'limit' => array('type' => WS_TYPE_INT, 'default' => 25),
+      'category_id' => array('type' => WS_TYPE_ID, 'default' => null),
+      'search_id' => array('default' => null),
+    ),
+    'get a window of images for the Macadamia carousel.'
+  );
+}
+
+/**
+ * Returns thumbnail/full-size URLs for a requested image window.
+ */
+function macadam_ws_get_image_window($params, $service)
+{
+  global $page;
+
+  $ids = array_values(array_filter(array_map(
+    'intval',
+    explode(',', $params['ids'])
+  ), function ($id) { return $id > 0; }));
+  $offset = max(0, intval($params['offset']));
+  $limit = min(25, max(1, intval($params['limit'])));
+  $window_ids = array_slice($ids, $offset, $limit);
+
+  if (empty($window_ids)) {
+    return array();
+  }
+
+  $query = '
+SELECT id, name, file, path
+  FROM ' . IMAGES_TABLE . '
+  WHERE id IN (' . implode(',', $window_ids) . ')
+;';
+  $result = pwg_query($query);
+  $images_data = array();
+  while ($row = pwg_db_fetch_assoc($result)) {
+    $images_data[$row['id']] = $row;
+  }
+
+  $items = array();
+  foreach ($window_ids as $img_id) {
+    if (!isset($images_data[$img_id])) {
+      continue;
+    }
+
+    $img = $images_data[$img_id];
+    $url_params = array('image_id' => $img['id']);
+    if (!empty($params['category_id'])) {
+      $category_result = pwg_query('
+SELECT id, name, permalink
+  FROM ' . CATEGORIES_TABLE . '
+  WHERE id = ' . intval($params['category_id']) . '
+LIMIT 1
+;');
+      if ($category_row = pwg_db_fetch_assoc($category_result)) {
+        $url_params['category'] = $category_row;
+      }
+    } elseif (!empty($params['search_id'])) {
+      $url_params['search'] = strval($params['search_id']);
+    }
+
+    $src_image = new SrcImage($img);
+    $src_url = (new DerivativeImage(IMG_THUMB, $src_image))->get_url();
+    $full_src_url = (new DerivativeImage(IMG_LARGE, $src_image))->get_url();
+
+    $items[] = array(
+      'id' => intval($img['id']),
+      'title' => !empty($img['name']) ? $img['name'] : $img['file'],
+      'url' => make_picture_url($url_params),
+      'src' => $src_url,
+      'full_src' => $full_src_url,
+    );
+  }
+
+  return $items;
+}
+
+/* ==========================================================================
+ * CALENDAR - Calendar pages
+ * ==========================================================================
+ */
 
 /**
  * Builds the date-field calendar URLs for the current index context.
@@ -922,850 +1787,5 @@ function macadam_redirect_calendar_to_latest_month()
       array('start')
     )
   );
-}
-
-/**
- * Selects a double-resolution derivative for photo thumbnails on HDPI screens.
- */
-function macadam_get_index_derivative_params($derivative_params)
-{
-  global $template;
-
-  $template->assign('MACADAM_INDEX_LAYOUT_DERIVATIVE_PARAMS', $derivative_params);
-
-  $device_pixel_ratio = isset($_COOKIE['macadam_device_pixel_ratio'])
-    && is_numeric($_COOKIE['macadam_device_pixel_ratio'])
-    ? floatval($_COOKIE['macadam_device_pixel_ratio'])
-    : 1;
-
-  if ($device_pixel_ratio < 1.5
-    || $derivative_params->max_width() >= 1000
-    || $derivative_params->max_height() >= 700) {
-    return $derivative_params;
-  }
-
-  $sizing = $derivative_params->sizing;
-  $min_width = isset($sizing->min_size[0]) ? intval($sizing->min_size[0]) * 2 : null;
-  $min_height = isset($sizing->min_size[1]) ? intval($sizing->min_size[1]) * 2 : null;
-  $hdpi_params = ImageStdParams::get_custom(
-    $derivative_params->max_width() * 2,
-    $derivative_params->max_height() * 2,
-    $sizing->max_crop,
-    $min_width,
-    $min_height
-  );
-  $hdpi_params->sharpen = $derivative_params->sharpen;
-  $hdpi_params->last_mod_time = $derivative_params->last_mod_time;
-
-  return $hdpi_params;
-}
-
-/**
- * Records the browser pixel ratio for choosing the derivative on later requests.
- */
-function macadam_set_device_pixel_ratio_cookie()
-{
-  global $template;
-
-  $cookie_path = json_encode(cookie_path());
-  $script = 'try { document.cookie = "macadam_device_pixel_ratio=" + '
-    . '(window.devicePixelRatio || 1) + "; path=" + ' . $cookie_path . '; } catch (e) {}';
-  $template->block_footer_script(null, $script);
-}
-
-/**
- * Gets the layout and header settings used by the theme.
- *
- * It runs on album pages, photo pages, and the page header. It reads the
- * saved Macadam options, chooses grid or list mode, and sends the values to
- * Smarty. If a header photo was chosen, it checks that the current user can
- * see it before using it.
- */
-function macadam_assign_layout()
-{
-  global $conf, $template, $user, $page;
-
-  $options = isset($conf['macadam']) ? safe_unserialize($conf['macadam']) : array();
-  $default_layout = (is_array($options) && isset($options['default_layout']))
-    ? $options['default_layout']
-    : 'grid';
-
-  if (!in_array($default_layout, array('grid', 'list'), true)) {
-    $default_layout = 'grid';
-  }
-
-  $template->assign('MACADAM_DEFAULT_LAYOUT', $default_layout);
-
-  $color_scheme = (is_array($options) && isset($options['color_scheme']))
-    ? $options['color_scheme']
-    : 'blue';
-  if (!in_array($color_scheme, array('blue', 'green', 'orange', 'pink', 'bluenight', 'grayscale'), true)) {
-    $color_scheme = 'blue';
-  }
-  $template->assign('MACADAM_COLOR_SCHEME', $color_scheme);
-
-  $header_image_url = '';
-  $header_image_id = isset($options['header_image_id']) ? intval($options['header_image_id']) : 0;
-  if ($header_image_id > 0) {
-    $query = '
-SELECT i.id, i.path, i.representative_ext
-  FROM ' . IMAGES_TABLE . ' i
-    INNER JOIN ' . IMAGE_CATEGORY_TABLE . ' ic ON ic.image_id = i.id
-    INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' uc ON uc.cat_id = ic.category_id
-  WHERE i.id = ' . $header_image_id . '
-    AND uc.user_id = ' . intval($user['id']) . '
-  LIMIT 1
-;';
-    $result = pwg_query($query);
-    if ($result && $row = pwg_db_fetch_assoc($result)) {
-      $header_image_url = DerivativeImage::url(IMG_LARGE, new SrcImage($row));
-    }
-  }
-
-  $template->assign('MACADAM_HEADER_IMAGE_URL', $header_image_url);
-
-  $header_height_mode = (isset($options['header_height_mode'])
-    && $options['header_height_mode'] === 'fullscreen') ? 'fullscreen' : 'pixels';
-  $header_height = isset($options['header_height']) ? intval($options['header_height']) : 250;
-  $header_height = min(2000, max(100, $header_height));
-  $template->assign('MACADAM_HEADER_HEIGHT', !empty($page['is_homepage'])
-    ? ($header_height_mode === 'fullscreen' ? '100vh' : $header_height . 'px')
-    : '250px');
-}
-
-/**
- * Renders one visible level of album cards for the lazy album expansion.
- */
-function macadam_ajax_subalbums()
-{
-  global $template, $user;
-
-  if (!isset($_GET['macadam_ajax_subalbums'])) {
-    return;
-  }
-
-  $parent_id = is_scalar($_GET['macadam_ajax_subalbums'])
-    ? intval($_GET['macadam_ajax_subalbums'])
-    : 0;
-  $albums = macadam_get_visible_album_rows($parent_id);
-
-  if (false === $albums) {
-    http_response_code(404);
-    exit;
-  }
-
-  $depth = isset($_GET['depth']) && is_scalar($_GET['depth'])
-    ? intval($_GET['depth'])
-    : 1;
-  $depth = min(20, max(1, $depth));
-
-  macadam_register_smarty_functions();
-  macadam_assign_share_album_data();
-
-  if (isset($user['status']) && in_array($user['status'], array('admin', 'webmaster'), true)) {
-    $template->assign('U_ADMIN', get_root_url() . 'admin.php');
-  }
-
-  macadam_send_album_fragment('macadam_subalbums', 'include/album_cards.tpl', $albums, $depth);
-}
-
-/**
- * Renders one visible level of album links for the sidebar.
- */
-function macadam_ajax_header_subalbums()
-{
-  if (!isset($_GET['macadam_ajax_header_subalbums'])) {
-    return;
-  }
-
-  $parent_id = is_scalar($_GET['macadam_ajax_header_subalbums'])
-    ? intval($_GET['macadam_ajax_header_subalbums'])
-    : 0;
-  $albums = macadam_get_visible_album_rows($parent_id);
-
-  if (false === $albums) {
-    http_response_code(404);
-    exit;
-  }
-
-  $depth = isset($_GET['depth']) && is_scalar($_GET['depth'])
-    ? intval($_GET['depth'])
-    : 1;
-  $depth = min(20, max(1, $depth));
-
-  macadam_send_album_fragment('macadam_header_subalbums', 'include/header_album_list.tpl', $albums, $depth);
-}
-
-/**
- * Renders an album-list fragment for an AJAX expansion.
- */
-function macadam_send_album_fragment($handle, $filename, $albums, $depth)
-{
-  global $template;
-
-  $template->assign(array(
-    'albums' => $albums,
-    'depth' => $depth,
-  ));
-  $template->set_filename($handle, $filename);
-  $html = $template->parse($handle, true);
-  header('Content-Type: text/html; charset=utf-8');
-  echo $html;
-  exit;
-}
-
-/**
- * Makes the Macadam helpers available in Smarty templates.
- *
- * This is hooked to a few page events because different pages can render
- * templates in different ways. The small flag stops the helpers from being
- * registered twice. It uses the newer Smarty method when available and keeps
- * the older method for older Piwigo versions.
- */
-function macadam_register_smarty_functions()
-{
-  global $template;
-
-  static $registered = false;
-  if ($registered) {
-    return;
-  }
-
-  $smarty = method_exists($template, 'get_smarty') ? $template->get_smarty() : $template->smarty;
-  if (!$smarty) {
-    return;
-  }
-
-  if (method_exists($smarty, 'registerPlugin')) {
-    $smarty->registerPlugin('function', 'macadam_get_extra_images', 'macadam_smarty_get_extra_images');
-    $smarty->registerPlugin('function', 'macadam_has_photos', 'macadam_smarty_has_photos');
-  } else {
-    $smarty->register_function('macadam_get_extra_images', 'macadam_smarty_get_extra_images');
-    $smarty->register_function('macadam_has_photos', 'macadam_smarty_has_photos');
-  }
-
-  $registered = true;
-}
-
-/**
- * Tells a template if the current page has any photos.
- *
- * It is used as the macadam_has_photos Smarty helper. The helper checks
- * Piwigo's page items and can put the true/false result into a Smarty
- * variable when the template gives it an assign name.
- */
-function macadam_smarty_has_photos($params, $smarty)
-{
-  global $page;
-  $has_photos = !empty($page['items']);
-  if (isset($params['assign'])) {
-    $smarty->assign($params['assign'], $has_photos);
-  }
-}
-
-/**
- * Finds two extra photos for each album using one database query for the batch.
- */
-function macadam_smarty_get_extra_images($params, $smarty)
-{
-  global $user;
-
-  $albums = isset($params['albums']) && is_array($params['albums'])
-    ? $params['albums']
-    : array();
-  $extra_images_by_album = array();
-  $album_queries = array();
-
-  foreach ($albums as $album) {
-    if (!isset($album['id'])) {
-      continue;
-    }
-
-    $album_id = intval($album['id']);
-    if ($album_id < 1) {
-      continue;
-    }
-
-    $main_img_id = isset($album['representative_picture_id'])
-      ? intval($album['representative_picture_id'])
-      : 0;
-    $extra_images_by_album[$album_id] = array();
-
-    $album_queries[] = '
-(SELECT DISTINCT ' . $album_id . ' AS album_id, i.id, i.path, i.representative_ext, i.date_available
-  FROM ' . IMAGE_CATEGORY_TABLE . ' ic
-    INNER JOIN ' . IMAGES_TABLE . ' i ON i.id = ic.image_id
-    INNER JOIN ' . CATEGORIES_TABLE . ' c ON c.id = ic.category_id
-    INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' uc ON c.id = uc.cat_id AND uc.user_id = ' . intval($user['id']) . '
-  WHERE (c.id = ' . $album_id . '
-         OR c.uppercats LIKE "' . $album_id . ',%"
-         OR c.uppercats LIKE "%,' . $album_id . ',%"
-         OR c.uppercats LIKE "%,' . $album_id . '")
-    AND i.id != ' . $main_img_id . '
-  ORDER BY i.date_available DESC
-  LIMIT 2
-)';
-  }
-
-  if (!empty($album_queries)) {
-    $query = implode("\nUNION ALL\n", $album_queries) . ';';
-    $result = pwg_query($query);
-    while ($row = pwg_db_fetch_assoc($result)) {
-      $album_id = intval($row['album_id']);
-      if (!isset($extra_images_by_album[$album_id]) || empty($row['path']) || !class_exists('SrcImage')) {
-        continue;
-      }
-
-      $extra_images_by_album[$album_id][] = array(
-        'src_image' => new SrcImage(array(
-          'id' => $row['id'],
-          'path' => $row['path'],
-          'representative_ext' => $row['representative_ext']
-        )),
-      );
-    }
-  }
-
-  if (isset($params['assign'])) {
-    $smarty->assign($params['assign'], $extra_images_by_album);
-  }
-}
-
-function macadam_assign_share_album_data()
-{
-  global $template, $pwg_loaded_plugins;
-
-  $sharealbum_links = array();
-  $sharealbum_active = false;
-
-  if (isset($pwg_loaded_plugins['ShareAlbum'])) {
-    $sharealbum_active = true;
-
-    $query_share = "SELECT cat, code FROM " . SHAREALBUM_TABLE;
-    $result_share = pwg_query($query_share);
-    
-    if ($result_share) {
-      while ($row_share = pwg_db_fetch_assoc($result_share)) {
-        $sharealbum_links[$row_share['cat']] = sharealbum_get_shareable_url($row_share['code']);
-      }
-    }
-  }
-
-  $template->assign(array(
-    'SHAREALBUM_ACTIVE' => $sharealbum_active,
-    'SHAREALBUM_LINKS'  => $sharealbum_links,
-  ));
-}
-
-/**
- * Adds the presentation fields used by the album templates to a category row.
- */
-function macadam_prepare_album_row($row)
-{
-  $row['URL'] = make_index_url(array('category' => $row));
-  $row['NAME'] = $row['name'];
-  $row['DESCRIPTION'] = $row['comment'];
-  $row['nb_images'] = $row['count_images'];
-  $row['id_UP'] = $row['id_uppercat'];
-  $row['TN_ALT'] = htmlspecialchars($row['name']);
-  $row['representative_picture_id'] = $row['img_id'];
-
-  if (!empty($row['path']) && class_exists('SrcImage')) {
-    $row['representative'] = array(
-      'src_image' => new SrcImage(array(
-        'id' => $row['img_id'],
-        'path' => $row['path'],
-        'representative_ext' => $row['representative_ext']
-      )),
-    );
-  }
-
-  return $row;
-}
-
-/**
- * Loads only root albums or the direct children of an accessible album.
- */
-function macadam_get_visible_album_rows($parent_id = null)
-{
-  global $user, $conf;
-
-  $empty_condition = !empty($conf['display_empty_categories']) ? '' : ' AND uc.count_images > 0';
-  $parent_empty_condition = !empty($conf['display_empty_categories'])
-    ? ''
-    : ' AND parent_uc.count_images > 0';
-  $parent_condition = '';
-
-  if (null === $parent_id) {
-    $parent_condition = '
-    AND (
-      c.id_uppercat IS NULL
-      OR c.id_uppercat = 0
-      OR NOT EXISTS (
-        SELECT 1
-          FROM ' . CATEGORIES_TABLE . ' parent
-            INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' parent_uc
-              ON parent_uc.cat_id = parent.id AND parent_uc.user_id = ' . intval($user['id']) . '
-        WHERE parent.id = c.id_uppercat
-          AND parent.visible = \'true\'
-      ' . $parent_empty_condition . '
-      )
-    )';
-  } else {
-    $parent_id = intval($parent_id);
-    if ($parent_id < 1) {
-      return false;
-    }
-
-    $parent_query = '
-SELECT c.id
-  FROM ' . CATEGORIES_TABLE . ' c
-    INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' uc ON uc.cat_id = c.id AND uc.user_id = ' . intval($user['id']) . '
-  WHERE c.id = ' . $parent_id . '
-    AND c.visible = \'true\'
-  LIMIT 1
-;';
-    $parent_result = pwg_query($parent_query);
-    if (!$parent_result || !pwg_db_fetch_assoc($parent_result)) {
-      return false;
-    }
-
-    $parent_condition = ' AND c.id_uppercat = ' . $parent_id;
-  }
-
-  $query = '
-SELECT c.id, c.name, c.permalink, c.id_uppercat, c.comment, uc.count_images, uc.count_categories,
-       i.id AS img_id, i.path, i.representative_ext
-  FROM ' . CATEGORIES_TABLE . ' c
-    INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' uc ON c.id = uc.cat_id AND uc.user_id = ' . intval($user['id']) . '
-    LEFT JOIN ' . IMAGES_TABLE . ' i ON i.id = c.representative_picture_id
-  WHERE c.visible = \'true\'' . $parent_condition . $empty_condition . '
-  ORDER BY c.global_rank
-;';
-  $result = pwg_query($query);
-
-  $albums = array();
-  while ($row = pwg_db_fetch_assoc($result)) {
-    $albums[] = macadam_prepare_album_row($row);
-  }
-
-  return $albums;
-}
-
-/**
- * Loads the full category tree for the explicitly requested table of contents.
- */
-function macadam_get_visible_album_tree()
-{
-  global $user, $conf;
-
-  $empty_condition = !empty($conf['display_empty_categories']) ? '' : ' AND uc.count_images > 0';
-  $query = '
-SELECT c.id, c.name, c.permalink, c.id_uppercat, c.comment, uc.count_images, uc.count_categories,
-       i.id AS img_id, i.path, i.representative_ext
-  FROM ' . CATEGORIES_TABLE . ' c
-    INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' uc ON c.id = uc.cat_id AND uc.user_id = ' . intval($user['id']) . '
-    LEFT JOIN ' . IMAGES_TABLE . ' i ON i.id = c.representative_picture_id
-  WHERE c.visible = \'true\'' . $empty_condition . '
-  ORDER BY c.global_rank
-;';
-  $result = pwg_query($query);
-
-  $albums_by_id = array();
-  while ($row = pwg_db_fetch_assoc($result)) {
-    $row = macadam_prepare_album_row($row);
-    $row['sub_albums'] = array();
-    $albums_by_id[$row['id']] = $row;
-  }
-
-  $root_albums = array();
-  foreach ($albums_by_id as $id => &$album) {
-    if (empty($album['id_uppercat']) || !isset($albums_by_id[$album['id_uppercat']])) {
-      $root_albums[$id] = &$album;
-    } else {
-      $albums_by_id[$album['id_uppercat']]['sub_albums'][] = &$album;
-    }
-  }
-  unset($album);
-
-  return $root_albums;
-}
-
-/**
- * Prepares the root albums and other links shown in the theme header.
- */
-function macadam_get_header_albums()
-{
-  global $template, $user, $conf, $pwg_loaded_plugins;
-
-  if (isset($GLOBALS['macadam_albums_loaded'])) {
-    return;
-  }
-  $GLOBALS['macadam_albums_loaded'] = true;
-
-  macadam_assign_share_album_data();
-
-  $header_contact = null;
-  if (isset($pwg_loaded_plugins['ContactForm'])) {
-    $header_contact = array(
-      'TITLE' => l10n('Contact'),
-      'NAME'  => l10n('Contact'),
-      'URL'   => get_root_url() . 'index.php?/contact',
-    );
-  }
-  $template->assign('MACADAM_HEADER_CONTACT', $header_contact);
-
-  $header_albums = macadam_get_visible_album_rows();
-  $total_images = 0;
-  foreach ($header_albums as $album) {
-    $total_images += $album['count_images'];
-  }
-
-  $empty_condition = !empty($conf['display_empty_categories']) ? '' : ' AND uc.count_images > 0';
-  $query_total_albums = '
-SELECT COUNT(*) AS album_count
-  FROM ' . CATEGORIES_TABLE . ' c
-    INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' uc ON uc.cat_id = c.id AND uc.user_id = ' . intval($user['id']) . '
-  WHERE c.visible = \'true\'' . $empty_condition . '
-;';
-  $result_total_albums = pwg_query($query_total_albums);
-  $total_album_row = pwg_db_fetch_assoc($result_total_albums);
-  $total_albums = $total_album_row ? intval($total_album_row['album_count']) : 0;
-
-  $template->assign('MACADAM_HEADER_ALBUMS', $header_albums);
-  $template->assign('MACADAM_TOTAL_ALBUMS', $total_albums);
-  $template->assign('MACADAM_TOTAL_IMAGES', $total_images);
-
-  $query_tags = 'SELECT id, name, url_name FROM ' . TAGS_TABLE . ' ORDER BY name ASC;';
-  $result_tags = pwg_query($query_tags);
-  $header_tags = array();
-  while ($row = pwg_db_fetch_assoc($result_tags)) {
-    $row['URL'] = make_index_url(array('tags' => array($row)));
-    $header_tags[] = $row;
-  }
-  $template->assign('MACADAM_HEADER_TAGS', $header_tags);
-
-  $query_favs = '
-SELECT i.id, i.name, i.file
-  FROM ' . FAVORITES_TABLE . ' uf
-    INNER JOIN ' . IMAGES_TABLE . ' i ON i.id = uf.image_id
-  WHERE uf.user_id = ' . $user['id'] . '
-  ORDER BY i.date_available DESC
-  LIMIT 10
-;';
-  $result_favs = pwg_query($query_favs);
-  $header_favorites = array();
-  while ($row = pwg_db_fetch_assoc($result_favs)) {
-    $name = !empty($row['name']) ? $row['name'] : $row['file'];
-    $url = make_picture_url(array('image_id' => $row['id']));
-    $header_favorites[] = array('name' => $name, 'URL' => $url);
-  }
-  $template->assign('MACADAM_HEADER_FAVORITES', $header_favorites);
-}
-
-/**
- * Builds the small photo list shown below a picture.
- *
- * It runs at the end of a picture page and uses the image IDs already chosen
- * by Piwigo. It loads the needed data in one query, keeps the same order, and
- * makes both small and large image URLs. The picture template reads the final
- * MACADAM_THUMBS list to draw the thumbnail strip.
- */
-function macadam_get_picture_thumbnails()
-{
-  global $template, $page;
-
-  if (empty($page['items'])) {
-    return;
-  }
-
-  include_once(PHPWG_ROOT_PATH . 'include/functions_picture.inc.php');
-
-  $ordered_items = array_values(array_filter(
-    array_map('intval', $page['items']),
-    function ($id) { return $id > 0; }
-  ));
-  $current_index = array_search(intval($page['image_id']), $ordered_items, true);
-  if ($current_index === false) {
-    $current_index = 0;
-  }
-
-  $window_start = max(0, $current_index - 25);
-  $window_end = min(count($ordered_items), $current_index + 26);
-  $window_items = array_slice($ordered_items, $window_start, $window_end - $window_start);
-  $macadam_thumbs = array();
-
-  $query = '
-SELECT id, name, file, path
-  FROM ' . IMAGES_TABLE . '
-  WHERE id IN (' . implode(',', $window_items) . ')
-;';
-  $result = pwg_query($query);
-
-  $images_data = array();
-  while ($row = pwg_db_fetch_assoc($result)) {
-    $images_data[$row['id']] = $row;
-  }
-
-  foreach ($window_items as $img_id) {
-    if (!isset($images_data[$img_id])) {
-      continue;
-    }
-
-    $img = $images_data[$img_id];
-    $picture_params = array('image_id' => $img['id']);
-    if (isset($page['category'])) {
-      $picture_params['category'] = $page['category'];
-    } elseif (isset($page['search'])) {
-      $picture_params['search'] = $page['search'];
-    } elseif (isset($page['tags'])) {
-      $picture_params['tags'] = $page['tags'];
-    } elseif (isset($page['list'])) {
-      $picture_params['list'] = $page['list'];
-    }
-    $url = make_picture_url($picture_params);
-
-    if (class_exists('SrcImage')) {
-      $src_image = new SrcImage($img);
-      $derivative = new DerivativeImage(IMG_THUMB, $src_image);
-      $src_url = $derivative->get_url();
-      $full_derivative = new DerivativeImage(IMG_LARGE, $src_image);
-      $full_src_url = $full_derivative->get_url();
-    } else {
-      $src_url = preg_replace('#^./#', '', $img['path']);
-      $full_src_url = $src_url;
-    }
-
-    $macadam_thumbs[] = array(
-      'id' => $img['id'],
-      'TITLE' => !empty($img['name']) ? $img['name'] : $img['file'],
-      'URL' => $url,
-      'SRC' => $src_url,
-      'FULL_SRC' => $full_src_url,
-    );
-  }
-
-  $template->assign(array(
-    'MACADAM_THUMBS' => $macadam_thumbs,
-    'MACADAM_ITEM_IDS' => json_encode($ordered_items),
-    'MACADAM_CATEGORY_ID' => isset($page['category']['id']) ? intval($page['category']['id']) : 0,
-    'MACADAM_SEARCH_ID' => isset($page['search']) ? strval($page['search']) : '',
-    'MACADAM_WINDOW_START' => $window_start,
-    'MACADAM_WINDOW_END' => $window_end - 1,
-  ));
-}
-
-/**
- * Register the small API used to lazily expand the picture carousel.
- */
-function macadam_ws_add_methods($arr)
-{
-  $service = &$arr[0];
-
-  $service->addMethod(
-    'macadamia.images.getWindow',
-    'macadam_ws_get_image_window',
-    array(
-      'ids' => array(),
-      'offset' => array('type' => WS_TYPE_INT, 'default' => 0),
-      'limit' => array('type' => WS_TYPE_INT, 'default' => 25),
-      'category_id' => array('type' => WS_TYPE_ID, 'default' => null),
-      'search_id' => array('default' => null),
-    ),
-    'get a window of images for the Macadamia carousel.'
-  );
-}
-
-/**
- * Returns thumbnail/full-size URLs for a requested image window.
- */
-function macadam_ws_get_image_window($params, $service)
-{
-  global $page;
-
-  $ids = array_values(array_filter(array_map(
-    'intval',
-    explode(',', $params['ids'])
-  ), function ($id) { return $id > 0; }));
-  $offset = max(0, intval($params['offset']));
-  $limit = min(25, max(1, intval($params['limit'])));
-  $window_ids = array_slice($ids, $offset, $limit);
-
-  if (empty($window_ids)) {
-    return array();
-  }
-
-  $query = '
-SELECT id, name, file, path
-  FROM ' . IMAGES_TABLE . '
-  WHERE id IN (' . implode(',', $window_ids) . ')
-;';
-  $result = pwg_query($query);
-  $images_data = array();
-  while ($row = pwg_db_fetch_assoc($result)) {
-    $images_data[$row['id']] = $row;
-  }
-
-  $items = array();
-  foreach ($window_ids as $img_id) {
-    if (!isset($images_data[$img_id])) {
-      continue;
-    }
-
-    $img = $images_data[$img_id];
-    $url_params = array('image_id' => $img['id']);
-    if (!empty($params['category_id'])) {
-      $category_result = pwg_query('
-SELECT id, name, permalink
-  FROM ' . CATEGORIES_TABLE . '
-  WHERE id = ' . intval($params['category_id']) . '
-LIMIT 1
-;');
-      if ($category_row = pwg_db_fetch_assoc($category_result)) {
-        $url_params['category'] = $category_row;
-      }
-    } elseif (!empty($params['search_id'])) {
-      $url_params['search'] = strval($params['search_id']);
-    }
-
-    $src_image = new SrcImage($img);
-    $src_url = (new DerivativeImage(IMG_THUMB, $src_image))->get_url();
-    $full_src_url = (new DerivativeImage(IMG_LARGE, $src_image))->get_url();
-
-    $items[] = array(
-      'id' => intval($img['id']),
-      'title' => !empty($img['name']) ? $img['name'] : $img['file'],
-      'url' => make_picture_url($url_params),
-      'src' => $src_url,
-      'full_src' => $full_src_url,
-    );
-  }
-
-  return $items;
-}
-
-/**
- * Adds the selected extra information below album thumbnails.
- *
- * Piwigo calls this after it has made the thumbnail list. The function reads
- * the Macadam settings, loads the file size, dates, and author in one query,
- * then adds the chosen values as MACADAM_METADATA. The album templates can
- * display that data without changing Piwigo's normal thumbnail fields.
- */
-function macadam_get_thumbnail_details($tpl_thumbnails)
-{
-  global $conf;
-
-  if (!is_array($tpl_thumbnails) || empty($tpl_thumbnails)) {
-    return $tpl_thumbnails;
-  }
-
-  $thumbnail_metadata_fields = array('format', 'filesize', 'date_creation', 'author', 'date_available');
-  $options = isset($conf['macadam']) ? safe_unserialize($conf['macadam']) : array();
-  $thumbnail_metadata = is_array($options) && isset($options['thumbnail_metadata'])
-    && is_array($options['thumbnail_metadata'])
-    ? array_values(array_intersect($thumbnail_metadata_fields, $options['thumbnail_metadata']))
-    : array('format', 'filesize');
-
-  $image_ids = array();
-  foreach ($tpl_thumbnails as $thumb) {
-    if (isset($thumb['id'])) {
-      $image_ids[] = $thumb['id'];
-    }
-  }
-
-  if (empty($image_ids)) {
-    return $tpl_thumbnails;
-  }
-
-  $query = '
-SELECT id, file, filesize, date_creation, author, date_available
-  FROM ' . IMAGES_TABLE . '
-  WHERE id IN (' . implode(',', $image_ids) . ')
-;';
-  $result = pwg_query($query);
-  $details = array();
-  while ($row = pwg_db_fetch_assoc($result)) {
-    $details[$row['id']] = $row;
-  }
-
-  foreach ($tpl_thumbnails as &$thumb) {
-    if (isset($thumb['id']) && isset($details[$thumb['id']])) {
-      $file = $details[$thumb['id']]['file'];
-      $metadata = array();
-      if (in_array('format', $thumbnail_metadata, true)) {
-        $metadata['format'] = strtoupper(pathinfo($file, PATHINFO_EXTENSION));
-      }
-
-      $filesize = $details[$thumb['id']]['filesize'];
-      if (in_array('filesize', $thumbnail_metadata, true) && is_numeric($filesize) && $filesize > 0) {
-        $metadata['filesize'] = ($filesize > 1024) ? round($filesize / 1024, 1) . ' MB' : $filesize . ' KB';
-      }
-      if (in_array('date_creation', $thumbnail_metadata, true)
-        && !empty($details[$thumb['id']]['date_creation'])) {
-        $metadata['date_creation'] = format_date(
-          $details[$thumb['id']]['date_creation'],
-          array('day', 'month', 'year')
-        );
-      }
-      if (in_array('author', $thumbnail_metadata, true)
-        && !empty($details[$thumb['id']]['author'])) {
-        $metadata['author'] = $details[$thumb['id']]['author'];
-      }
-      if (in_array('date_available', $thumbnail_metadata, true)
-        && !empty($details[$thumb['id']]['date_available'])) {
-        $metadata['date_available'] = format_date(
-          $details[$thumb['id']]['date_available'],
-          array('day', 'month', 'year')
-        );
-      }
-      $thumb['MACADAM_METADATA'] = array_values(array_filter($metadata));
-    }
-  }
-  unset($thumb);
-
-  return $tpl_thumbnails;
-}
-
-/**
- * Recognizes the theme's table-of-content page.
- *
- * It runs when an index page starts and checks the requested page name. When
- * it finds table_of_content, it fills in the page values that Piwigo and the
- * theme need, including the section name, title, and body ID.
- */
-function macadam_toc_section_init()
-{
-  global $tokens, $page;
-  if (isset($tokens[0]) && $tokens[0] == 'table_of_content') {
-    $page['section'] = 'table_of_content';
-    $page['title'] = 'Table of content';
-    $page['body_id'] = 'theTableOfContentPage';
-    $page['is_external'] = true;
-    $page['is_homepage'] = false;
-  }
-}
-
-/**
- * Displays the table of content inside Piwigo's normal page layout.
- *
- * It only runs after macadam_toc_section_init has found the right page. It
- * loads the complete tree for this page, gives the template empty category
- * and thumbnail lists, renders table_of_content.tpl, and sets CONTENT.
- */
-function macadam_toc_page()
-{
-  global $template, $page;
-
-  if (isset($page['section']) && $page['section'] == 'table_of_content') {
-    $template->assign(array(
-      'CATEGORIES' => array(),
-      'THUMBNAILS' => array(),
-      'MACADAM_TOC_ALBUMS' => macadam_get_visible_album_tree(),
-    ));
-
-    $template->set_filename('tableofcontent', 'table_of_content.tpl');
-    $template->assign_var_from_handle('CONTENT', 'tableofcontent');
-  }
 }
 ?>
