@@ -20,57 +20,6 @@
   gap: 10px 18px;
 }
 
-#configContent .image-picker,
-#configContent .image-search {
-  width: 100%;
-  box-sizing: border-box;
-}
-
-#configContent .image-picker {
-  position: relative;
-}
-
-#configContent .image-search {
-  padding: 8px 10px;
-  cursor: pointer;
-}
-
-#configContent .image-list {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  left: 0;
-  display: none;
-  max-height: 260px;
-  overflow-y: auto;
-  border: 1px solid #ccc;
-  background: #fff;
-  z-index: 10;
-}
-
-#configContent .image-picker.open .image-list {
-  display: block;
-}
-
-#configContent .image-choice {
-  display: block;
-  width: 100%;
-  padding: 8px 10px;
-  border: 0;
-  background: #fff;
-  text-align: left;
-  cursor: pointer;
-}
-
-#configContent .image-choice:hover,
-#configContent .image-choice.selected {
-  background: #eef3ff;
-}
-
-#configContent .image-choice[hidden] {
-  display: none;
-}
-
 #configContent .description {
   grid-column: 2;
   margin: 0;
@@ -195,28 +144,9 @@
         </li>
         <li>
           <span class="property">{'Header background'|@translate}</span>
-          <div class="image-picker">
-            <input type="hidden" name="header_image_id" id="header_image_id"
-              value="{$options.header_image_id}">
-            <input type="text" class="image-search" id="header-image-search"
-              placeholder="{'Search an image'|@translate}"
-              aria-label="{'Search an image'|@translate}">
-            <div class="image-list" id="header-image-list">
-              <button type="button" class="image-choice{if $options.header_image_id == 0} selected{/if}"
-                data-image-id="0">
-                {'Use the default gradient'|@translate}
-              </button>
-              {foreach from=$header_images item=image}
-                <button type="button"
-                  class="image-choice{if $options.header_image_id == $image.id} selected{/if}"
-                  data-image-id="{$image.id}"
-                  data-image-name="{$image.name|default:$image.path|escape:'html'}">
-                  #{$image.id} - {$image.name|default:$image.path|escape:'html'}
-                </button>
-              {/foreach}
-            </div>
-          </div>
-          <p class="description">{'Choose an image from the gallery to use as the header background.'|@translate}</p>
+          <input type="number" class="number-input" name="header_image_id"
+            id="header_image_id" min="0" step="1" value="{$options.header_image_id}">
+          <p class="description">{'Enter the photo ID to use as the header background. Use 0 for the default gradient.'|@translate}</p>
         </li>
       </ul>
     </fieldset>

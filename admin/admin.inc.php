@@ -29,8 +29,11 @@ if (isset($_POST['submit_macadam'])) {
     $color_scheme = 'blue';
   }
   $config_send['color_scheme'] = $color_scheme;
-  $config_send['header_image_id'] = isset($_POST['header_image_id'])
-    ? max(0, intval($_POST['header_image_id']))
+  $header_image_id = isset($_POST['header_image_id']) && is_scalar($_POST['header_image_id'])
+    ? strval($_POST['header_image_id'])
+    : '';
+  $config_send['header_image_id'] = preg_match('/^[0-9]+$/D', $header_image_id)
+    ? intval($header_image_id)
     : 0;
   $header_height_mode = isset($_POST['header_height_mode']) ? $_POST['header_height_mode'] : 'pixels';
   if (!in_array($header_height_mode, array('pixels', 'fullscreen'), true)) {
@@ -60,7 +63,9 @@ $options['color_scheme'] = isset($options['color_scheme'])
   && in_array($options['color_scheme'], array('blue', 'green', 'orange', 'pink', 'bluenight', 'grayscale'), true)
   ? $options['color_scheme']
   : 'blue';
-$options['header_image_id'] = isset($options['header_image_id']) ? intval($options['header_image_id']) : 0;
+$options['header_image_id'] = isset($options['header_image_id'])
+  ? max(0, intval($options['header_image_id']))
+  : 0;
 $options['header_height_mode'] = isset($options['header_height_mode'])
   && in_array($options['header_height_mode'], array('pixels', 'fullscreen'), true)
   ? $options['header_height_mode']
@@ -73,23 +78,8 @@ $options['thumbnail_metadata'] = isset($options['thumbnail_metadata']) && is_arr
   ? array_values(array_intersect($thumbnail_metadata_fields, $options['thumbnail_metadata']))
   : array('format', 'filesize');
 
-$header_images = array();
-$query = '
-SELECT id, name, path
-  FROM ' . IMAGES_TABLE . '
-  ORDER BY id DESC
-  LIMIT 200
-;';
-$result = pwg_query($query);
-if ($result) {
-  while ($row = pwg_db_fetch_assoc($result)) {
-    $header_images[] = $row;
-  }
-}
-
 $template->set_filenames(array(
   'theme_admin_content' => dirname(__FILE__) . '/admin.tpl'
 ));
 $template->assign('options', $options);
-$template->assign('header_images', $header_images);
 $template->assign_var_from_handle('ADMIN_CONTENT', 'theme_admin_content');
