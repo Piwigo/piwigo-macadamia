@@ -6,10 +6,26 @@
       document.querySelectorAll('.sidebar-dropdown-container.mobile-active').forEach(function (item) {
         item.classList.remove('mobile-active');
       });
+      document.querySelectorAll('.macadam-mobile-nav [data-mobile-menu]').forEach(function (button) {
+        button.setAttribute('aria-expanded', 'false');
+      });
       if (overlay) overlay.classList.remove('active');
       document.body.style.overflow = '';
     }
     if (overlay) overlay.addEventListener('click', closeAll);
+    document.querySelectorAll('.macadam-mobile-nav [data-mobile-menu]').forEach(function (button) {
+      button.addEventListener('click', function () {
+        var menuName = button.getAttribute('data-mobile-menu');
+        var container = document.querySelector('.sidebar-dropdown-container[data-mobile-menu="' + menuName + '"]');
+        var toggle = container && container.querySelector('.sidebar-icon-link-drop');
+        if (!toggle) return;
+        toggle.click();
+        button.setAttribute('aria-expanded', container.classList.contains('mobile-active') ? 'true' : 'false');
+      });
+    });
+    window.addEventListener('resize', function () {
+      if (window.innerWidth > 768) closeAll();
+    });
     document.querySelectorAll('.sidebar-dropdown-container').forEach(function (container) {
       var menu = container.querySelector('.sidebar-dropdown-menu');
       if (menu) {
@@ -39,6 +55,7 @@
             if (container.classList.contains('mobile-active')) return closeAll();
             closeAll();
             container.classList.add('mobile-active');
+            if (overlay) overlay.classList.add('active');
             document.body.style.overflow = 'hidden';
           }
         });

@@ -6,6 +6,7 @@
 }
 
 .macadam-slideshow-page .macadam-sidebar-nav,
+.macadam-slideshow-page .macadam-mobile-nav,
 .macadam-slideshow-page .macadam-header-banner,
 .macadam-slideshow-page .macadam-footer {
   display: none !important;
@@ -15,6 +16,7 @@
   width: 100%;
   min-height: 100vh;
   margin: 0;
+  padding-bottom: 0 !important;
   flex: none;
   background: var(--color-bg-fullscreen);
 }

@@ -1398,6 +1398,11 @@ span.tag-separator-plus .iconmaca-plus {
     margin-right: 0px !important;
   }
 
+  #breadcrumb {
+    flex-direction: row !important;
+    gap: 6px !important;
+  }
+
   #breadcrumb h2 {
     font-size: 18px !important;
     font-weight: 400 !important;

@@ -269,13 +269,17 @@ body#theCommentsPage #comments input[type="text"] {
   min-height: 0 !important;
 }
 
-@media (max-width: 760px) {
+@media (max-width: 768px) {
   body#theCommentsPage #content {
     padding: 28px 20px;
   }
 
   body#theCommentsPage .filter {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  body#theCommentsPage .filter fieldset ul {
+    gap: 4px;
   }
 
   body#theCommentsPage .filter > p {
@@ -290,11 +294,6 @@ body#theCommentsPage #comments input[type="text"] {
 
   body#theCommentsPage .filter fieldset {
     padding: 15px;
-  }
-
-  body#theCommentsPage .filter fieldset ul {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
   }
 
   body#theCommentsPage li.commentElement {

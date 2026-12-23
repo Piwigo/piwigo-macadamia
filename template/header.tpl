@@ -89,7 +89,6 @@
 <body id="{$BODY_ID}" class="{foreach from=$BODY_CLASSES item=class}{$class} {/foreach}macadam-chroma-{if isset($MACADAM_COLOR_SCHEME)}{$MACADAM_COLOR_SCHEME}{else}blue{/if}{if isset($U_SLIDESHOW_STOP)} macadam-slideshow-page{/if}" data-infos='{$BODY_DATA}' data-macadam-default-layout="{if isset($MACADAM_DEFAULT_LAYOUT) and $MACADAM_DEFAULT_LAYOUT == 'list'}list{else}grid{/if}">
 
   <nav class="macadam-sidebar-nav">
-    <div class="mobile-menu-overlay"></div>
     <div class="sidebar-menu-links">
       <a href="{$U_HOME}" class="sidebar-icon-link"><i class="iconmaca-home"></i></a>
       <a href="{$ROOT_URL}search.php" class="sidebar-icon-link"><i
@@ -104,7 +103,11 @@
           data-load-error="{'Unable to load subalbums'|translate|escape:'html'}"
           data-load-message="{'Loading subalbums'|translate|escape:'html'}">
           <i class="iconmaca-cross usable-icon mobile-close-btn"></i>
-          <div class="dropdown-menu-title menu-title-album-w-toc">{'Albums'|translate}
+          <div class="dropdown-menu-title menu-title-album-w-toc">
+            <span class="dropdown-title-content">
+              <i class="dropdown-title-icon iconmaca-structure" aria-hidden="true"></i>
+              {'Albums'|translate}
+            </span>
             <a href="{$ROOT_URL}index.php?/table_of_content" class="btn-table-of-content">
               <i class="iconmaca-enter-fullscreen"></i>
             </a>
@@ -133,13 +136,16 @@
       </div>
 
       {* Dropdown container for Explore *}
-      <div class="sidebar-dropdown-container">
+      <div class="sidebar-dropdown-container" data-mobile-menu="explore">
         <a class="sidebar-icon-link sidebar-icon-link-drop">
           <i class="iconmaca-compas-icon"></i>
         </a>
         <div class="sidebar-dropdown-menu">
           <i class="iconmaca-cross usable-icon mobile-close-btn"></i>
-          <div class="dropdown-menu-title">{'Explore'|translate}</div>
+          <div class="dropdown-menu-title">
+            <i class="dropdown-title-icon iconmaca-compas-icon" aria-hidden="true"></i>
+            {'Explore'|translate}
+          </div>
           <ul class="album-dropdown-list">
             {if isset($blocks.mbSpecials)}
               {foreach from=$blocks.mbSpecials->data item=link}
@@ -214,7 +220,10 @@
             class="iconmaca-tags"></i></a>
         <div class="sidebar-dropdown-menu">
           <i class="iconmaca-cross usable-icon mobile-close-btn"></i>
-          <div class="dropdown-menu-title">{'Tags'|translate}</div>
+          <div class="dropdown-menu-title">
+            <i class="dropdown-title-icon iconmaca-tags" aria-hidden="true"></i>
+            {'Tags'|translate}
+          </div>
           <ul class="album-dropdown-list">
             {if isset($MACADAM_HEADER_TAGS) && !empty($MACADAM_HEADER_TAGS)}
               {foreach from=$MACADAM_HEADER_TAGS item=tag}
@@ -238,7 +247,10 @@
                 class="iconmaca-star"></i></a>
             <div class="sidebar-dropdown-menu">
               <i class="iconmaca-cross usable-icon mobile-close-btn"></i>
-              <div class="dropdown-menu-title">{'Collections'|translate}</div>
+              <div class="dropdown-menu-title">
+                <i class="dropdown-title-icon iconmaca-star" aria-hidden="true"></i>
+                {'Collections'|translate}
+              </div>
               <ul class="album-dropdown-list">
                 {if !empty($blocks.mbUserCollection->data.collections)}
                   {foreach from=$blocks.mbUserCollection->data.collections item=collection}
@@ -257,11 +269,14 @@
       {/if}
 
       {if isset($U_LOGOUT)}
-        <div class="sidebar-dropdown-container">
+        <div class="sidebar-dropdown-container" data-mobile-menu="account">
           <a href="#" class="sidebar-icon-link sidebar-icon-link-drop"><i class="iconmaca-person"></i></a>
           <div class="sidebar-dropdown-menu person-sidebar-dropdown-menu">
             <i class="iconmaca-cross usable-icon mobile-close-btn"></i>
-            <div class="dropdown-menu-title">{'Account'|translate}</div>
+            <div class="dropdown-menu-title">
+              <i class="dropdown-title-icon iconmaca-person" aria-hidden="true"></i>
+              {'Account'|translate}
+            </div>
             <ul class="album-dropdown-list">
               {if isset($U_ADMIN)}
                 <li>
@@ -311,6 +326,33 @@
     </div>
 
     {combine_script id='macadam.header' load='footer' require='jquery' path='themes/macadamia/js/header.js'}
+  </nav>
+
+  <nav class="macadam-mobile-nav" aria-label="{'Navigation'|translate}">
+    <a class="mobile-nav-item" href="{$U_HOME}">
+      <i class="iconmaca-home" aria-hidden="true"></i>
+      <span>{'Home'|translate}</span>
+    </a>
+    <a class="mobile-nav-item" href="{$ROOT_URL}search.php">
+      <i class="iconmaca-lens" aria-hidden="true"></i>
+      <span>{'Search'|translate}</span>
+    </a>
+    <button class="mobile-nav-item" type="button" data-mobile-menu="explore" aria-expanded="false">
+      <i class="iconmaca-compas-icon" aria-hidden="true"></i>
+      <span>{'Explore'|translate}</span>
+    </button>
+    {if isset($U_LOGOUT)}
+      <button class="mobile-nav-item" type="button" data-mobile-menu="account" aria-expanded="false">
+        <i class="iconmaca-person" aria-hidden="true"></i>
+        <span>{'Account'|translate}</span>
+      </button>
+    {else}
+      <a class="mobile-nav-item"
+        href="{if isset($U_LOGIN_REGISTER)}{$U_LOGIN_REGISTER}{else}{$ROOT_URL}identification.php{/if}">
+        <i class="iconmaca-person" aria-hidden="true"></i>
+        <span>{'Account'|translate}</span>
+      </a>
+    {/if}
   </nav>
 
   <div id="the_page" class="macadam-main-container">
