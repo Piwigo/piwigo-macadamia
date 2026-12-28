@@ -8,10 +8,18 @@
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-  animation-duration: 180ms;
+  animation: none;
+}
+
+::view-transition-group(picture-image) {
+  animation-duration: 80ms;
 }
 
 ::view-transition-old(picture-image),
 ::view-transition-new(picture-image) {
-  animation-duration: 240ms;
+  animation-duration: 80ms;
+  animation-timing-function: linear;
+  object-fit: contain;
+  height: 100%;
+  width: 100%;
 }
