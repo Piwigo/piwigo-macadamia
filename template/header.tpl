@@ -96,7 +96,7 @@
           class="iconmaca-lens"></i></a>
 
       {* Dropdown container for Albums *}
-      <div class="sidebar-dropdown-container sidebar-dropdown-container-album">
+      <div class="sidebar-dropdown-container sidebar-dropdown-container-album" data-mobile-menu="albums">
         <a href="#" class="sidebar-icon-link sidebar-icon-link-drop"><i class="iconmaca-structure"></i></a>
 
         <div class="sidebar-dropdown-menu album-menu"
@@ -148,6 +148,13 @@
             {'Explore'|translate}
           </div>
           <ul class="album-dropdown-list">
+            <li class="search-tag-item-row">
+              <div class="tag-item-row">
+                <a href="{$ROOT_URL}search.php">
+                  {'Search'|translate}
+                </a>
+              </div>
+            </li>
             {if isset($blocks.mbSpecials)}
               {foreach from=$blocks.mbSpecials->data item=link}
                 <li>
@@ -334,10 +341,10 @@
       <i class="iconmaca-home" aria-hidden="true"></i>
       <span>{'Home'|translate}</span>
     </a>
-    <a class="mobile-nav-item" href="{$ROOT_URL}search.php">
-      <i class="iconmaca-lens" aria-hidden="true"></i>
-      <span>{'Search'|translate}</span>
-    </a>
+    <button class="mobile-nav-item" type="button" data-mobile-menu="albums" aria-expanded="false">
+      <i class="iconmaca-structure" aria-hidden="true"></i>
+      <span>{'Albums'|translate}</span>
+    </button>
     <button class="mobile-nav-item" type="button" data-mobile-menu="explore" aria-expanded="false">
       <i class="iconmaca-compas-icon" aria-hidden="true"></i>
       <span>{'Explore'|translate}</span>

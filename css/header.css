@@ -289,6 +289,10 @@ a.sidebar-icon-link:hover i::before,
   transition: background-color 0.2s ease;
 }
 
+.search-tag-item-row {
+  display: none;
+}
+
 .album-item-row a,
 .tag-item-row a {
   text-decoration: none !important;
@@ -611,6 +615,10 @@ a.sidebar-icon-link:hover i::before,
     min-width: 338px;
   }
 
+  .search-tag-item-row {
+    display: block;
+  }
+
   .macadam-main-container {
     margin-left: 0 !important;
     width: 100vw !important;
@@ -686,9 +694,13 @@ a.sidebar-icon-link:hover i::before,
     cursor: pointer;
   }
 
-  .album-menu .mobile-close-btn {
-    top: 21px !important;
-    right: 21px !important;
+  .sidebar-dropdown-menu.album-menu {
+    padding-bottom: 0px !important;
+  }
+
+  .album-menu .iconmaca-enter-fullscreen {
+    margin-right: 9px;
+    /* display: none; */
   }
 
   .sidebar-icon-link-drop::before,
