@@ -3,7 +3,7 @@
 
 <head>
   {if $SHOW_MOBILE_APP_BANNER}
-    <meta name="apple-itunes-app" content="app-id=472225196">
+    <meta name="apple-itunes-app" content="app-id=472225196{if isset($APP_ARGUMENT)}, app-argument={$APP_ARGUMENT|escape}{/if}">
   {/if}
   <meta charset="{$CONTENT_ENCODING}">
   <meta name="generator" content="Piwigo (aka PWG), see piwigo.org">

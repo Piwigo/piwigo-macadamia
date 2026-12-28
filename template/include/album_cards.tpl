@@ -25,7 +25,7 @@
       <a href="{$cat.URL}" class="macadam-album-thumbs">
         <div class="main-thumb-container">
           {if isset($derivative)}
-            <img src="{$derivative->get_url()}" loading="lazy" alt="{$cat.TN_ALT}':' '|@strip_tags:false} - {'display this album'|@translate}" class="main-thumb">
+            <img src="{$derivative->get_url()}" loading="lazy" alt="{$cat.TN_ALT|replace:'"':' '|strip_tags:false} - {'display this album'|@translate}" class="main-thumb">
           {else}
             <div class="no-thumb-placeholder"></div>
           {/if}
