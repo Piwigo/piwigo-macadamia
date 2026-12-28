@@ -101,22 +101,74 @@
       }
 
       var $menu = $toggle.closest('.sidebar-dropdown-menu');
-      var ajaxUrl = $menu.data('ajax-url') || 'index.php';
+      var wsUrl = $menu.data('ws-url') || 'ws.php';
       var errorMessage = $menu.data('load-error') || 'Unable to load subalbums';
       var loadingMessage = $menu.data('load-message') || 'Loading subalbums';
+      var categoryId = $subalbums.data('category-id');
+      var depth = Number($subalbums.data('depth')) || 1;
       var $statusRow = $('<li><div class="album-item-row"></div></li>');
       $statusRow.find('.album-item-row').text(loadingMessage);
       $subalbums.data('loading', true).empty().append($statusRow);
 
       $.ajax({
-        url: ajaxUrl,
+        url: wsUrl,
         data: {
-          macadam_ajax_header_subalbums: $subalbums.data('category-id'),
-          depth: $subalbums.data('depth')
+          format: 'json',
+          method: 'pwg.categories.getList',
+          cat_id: categoryId,
+          recursive: false
         },
-        dataType: 'html'
-      }).done(function (html) {
-        $subalbums.html(html).data('loaded', true);
+        dataType: 'json'
+      }).done(function (response) {
+        var categories = response && response.stat === 'ok' &&
+          response.result && response.result.categories;
+        if (!Array.isArray(categories)) {
+          categories = null;
+        }
+
+        if (categories) {
+          $subalbums.empty();
+          categories.forEach(function (category) {
+            if (String(category.id) === String(categoryId)) {
+              return;
+            }
+
+            var imageCount = Number(category.nb_images) || 0;
+            var categoryCount = Number(category.nb_categories) || 0;
+            var $item = $('<li>');
+            var $row = $('<div class="album-item-row">').css('padding-left', (depth * 30 + 20) + 'px');
+            var $toggleIcon = $('<i class="iconmaca-arrow-right">');
+            var $toggle = $('<span>').addClass(categoryCount > 0 ? 'album-toggle' : 'album-toggle-disabled')
+              .append($toggleIcon);
+            var $link = $('<a>').attr('href', category.url).text(category.name);
+            var $counts = $('<div class="album-counts">');
+
+            $row.append($toggle, $link);
+            if (imageCount > 0) {
+              $counts.append($('<span class="album-count">').text(imageCount)
+                .append($('<i class="iconmaca-picture">')));
+            }
+            if (categoryCount > 0) {
+              $counts.append($('<span class="album-count">').text(categoryCount)
+                .append($('<i class="iconmaca-folder">')));
+            }
+            $row.append($counts);
+            $item.append($row);
+
+            if (categoryCount > 0) {
+              $item.append($('<ul class="sub-album-list">')
+                .attr('data-category-id', category.id)
+                .attr('data-depth', depth + 1));
+            }
+            $subalbums.append($item);
+          });
+          $subalbums.data('loaded', true);
+        } else {
+          var $errorRow = $('<li><div class="album-item-row"></div></li>');
+          $errorRow.find('.album-item-row').text(errorMessage);
+          $subalbums.empty().append($errorRow);
+        }
+
         if ($toggle.hasClass('open')) {
           $subalbums.stop(true, true).slideDown(250);
         }

@@ -14,6 +14,7 @@
   <p class="macadam-photos-grid-title-al">{'Albums'|@translate}</p>
 {/if}
 <div class="macadam-albums-container macadam-main-grid-active"
+  data-ws-url="{$ROOT_URL}ws.php"
   data-load-error="{'Unable to load subalbums'|translate|escape:'html'}">
   {include file='include/album_cards.tpl' albums=$category_thumbnails depth=0}
 </div>

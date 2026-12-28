@@ -99,7 +99,7 @@
         <a href="#" class="sidebar-icon-link sidebar-icon-link-drop"><i class="iconmaca-structure"></i></a>
 
         <div class="sidebar-dropdown-menu album-menu"
-          data-ajax-url="{$ROOT_URL}index.php"
+          data-ws-url="{$ROOT_URL}ws.php"
           data-load-error="{'Unable to load subalbums'|translate|escape:'html'}"
           data-load-message="{'Loading subalbums'|translate|escape:'html'}">
           <i class="iconmaca-cross usable-icon mobile-close-btn"></i>

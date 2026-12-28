@@ -20,8 +20,6 @@ if ('cloud' == $conf['tags_default_display_mode'])
 }
 
 load_language('theme.lang', PHPWG_THEMES_PATH . 'macadamia/');
-add_event_handler('loc_begin_index', 'macadam_ajax_subalbums');
-add_event_handler('loc_begin_index', 'macadam_ajax_header_subalbums');
 add_event_handler('loc_begin_index', 'macadam_get_header_albums');
 add_event_handler('get_index_derivative_params', 'macadam_get_index_derivative_params', EVENT_HANDLER_PRIORITY_NEUTRAL + 1);
 add_event_handler('loc_end_index', 'macadam_set_device_pixel_ratio_cookie');
@@ -162,15 +160,27 @@ function macadam_smarty_has_photos($params, $smarty)
 }
 
 /**
- * Finds two extra photos for each album using one database query for the batch.
+ * Assigns the extra photos requested by a Smarty template.
  */
 function macadam_smarty_get_extra_images($params, $smarty)
 {
-  global $user;
-
   $albums = isset($params['albums']) && is_array($params['albums'])
     ? $params['albums']
     : array();
+  $extra_images_by_album = macadam_get_extra_images($albums);
+
+  if (isset($params['assign'])) {
+    $smarty->assign($params['assign'], $extra_images_by_album);
+  }
+}
+
+/**
+ * Finds two extra photos for each album using one database query for the batch.
+ */
+function macadam_get_extra_images($albums)
+{
+  global $user;
+
   $extra_images_by_album = array();
   $album_queries = array();
 
@@ -224,9 +234,7 @@ function macadam_smarty_get_extra_images($params, $smarty)
     }
   }
 
-  if (isset($params['assign'])) {
-    $smarty->assign($params['assign'], $extra_images_by_album);
-  }
+  return $extra_images_by_album;
 }
 
 function macadam_assign_share_album_data()
@@ -253,6 +261,11 @@ function macadam_assign_share_album_data()
     'SHAREALBUM_ACTIVE' => $sharealbum_active,
     'SHAREALBUM_LINKS'  => $sharealbum_links,
   ));
+
+  return array(
+    'active' => $sharealbum_active,
+    'links' => $sharealbum_links,
+  );
 }
 
 /**
@@ -390,24 +403,6 @@ SELECT c.id, c.name, c.permalink, c.id_uppercat, c.comment, uc.count_images, uc.
 }
 
 /**
- * Renders an album-list fragment for an AJAX expansion.
- */
-function macadam_send_album_fragment($handle, $filename, $albums, $depth)
-{
-  global $template;
-
-  $template->assign(array(
-    'albums' => $albums,
-    'depth' => $depth,
-  ));
-  $template->set_filename($handle, $filename);
-  $html = $template->parse($handle, true);
-  header('Content-Type: text/html; charset=utf-8');
-  echo $html;
-  exit;
-}
-
-/**
  * Prepares the root albums and other links shown in the theme header.
  */
 function macadam_get_header_albums()
@@ -477,69 +472,6 @@ SELECT i.id, i.name, i.file
     $header_favorites[] = array('name' => $name, 'URL' => $url);
   }
   $template->assign('MACADAM_HEADER_FAVORITES', $header_favorites);
-}
-
-/**
- * Renders one visible level of album cards for the lazy album expansion.
- */
-function macadam_ajax_subalbums()
-{
-  global $template, $user;
-
-  if (!isset($_GET['macadam_ajax_subalbums'])) {
-    return;
-  }
-
-  $parent_id = is_scalar($_GET['macadam_ajax_subalbums'])
-    ? intval($_GET['macadam_ajax_subalbums'])
-    : 0;
-  $albums = macadam_get_visible_album_rows($parent_id);
-
-  if (false === $albums) {
-    http_response_code(404);
-    exit;
-  }
-
-  $depth = isset($_GET['depth']) && is_scalar($_GET['depth'])
-    ? intval($_GET['depth'])
-    : 1;
-  $depth = min(20, max(1, $depth));
-
-  macadam_register_smarty_functions();
-  macadam_assign_share_album_data();
-
-  if (isset($user['status']) && in_array($user['status'], array('admin', 'webmaster'), true)) {
-    $template->assign('U_ADMIN', get_root_url() . 'admin.php');
-  }
-
-  macadam_send_album_fragment('macadam_subalbums', 'include/album_cards.tpl', $albums, $depth);
-}
-
-/**
- * Renders one visible level of album links for the sidebar.
- */
-function macadam_ajax_header_subalbums()
-{
-  if (!isset($_GET['macadam_ajax_header_subalbums'])) {
-    return;
-  }
-
-  $parent_id = is_scalar($_GET['macadam_ajax_header_subalbums'])
-    ? intval($_GET['macadam_ajax_header_subalbums'])
-    : 0;
-  $albums = macadam_get_visible_album_rows($parent_id);
-
-  if (false === $albums) {
-    http_response_code(404);
-    exit;
-  }
-
-  $depth = isset($_GET['depth']) && is_scalar($_GET['depth'])
-    ? intval($_GET['depth'])
-    : 1;
-  $depth = min(20, max(1, $depth));
-
-  macadam_send_album_fragment('macadam_header_subalbums', 'include/header_album_list.tpl', $albums, $depth);
 }
 
 /* ==========================================================================
@@ -849,6 +781,89 @@ function macadam_ws_add_methods($arr)
       'search_id' => array('default' => null),
     ),
     'get a window of images for the Macadamia carousel.'
+  );
+
+  $service->addMethod(
+    'macadamia.albums.getSubalbums',
+    'macadam_ws_get_subalbums',
+    array(
+      'category_id' => array('type' => WS_TYPE_ID),
+      'depth' => array('type' => WS_TYPE_INT, 'default' => 1),
+    ),
+    'Returns structured data for one visible level of subalbums.'
+  );
+}
+
+/**
+ * Returns album-card data for one visible level of an accessible category.
+ */
+function macadam_ws_get_subalbums($params, $service)
+{
+  global $user;
+
+  $category_id = intval($params['category_id']);
+  $albums = macadam_get_visible_album_rows($category_id);
+  if (false === $albums) {
+    return new PwgError(404, 'Album not found or not accessible');
+  }
+
+  $extra_images = macadam_get_extra_images($albums);
+  $main_derivative_params = ImageStdParams::get_custom(432, 432, 1, 432, 432);
+  $extra_derivative_params = ImageStdParams::get_custom(160, 160, 1, 160, 160);
+  $share_data = macadam_assign_share_album_data();
+  $categories = array();
+
+  foreach ($albums as $album) {
+    $album_id = intval($album['id']);
+    $main_thumbnail_url = null;
+    if (!empty($album['representative']['src_image'])) {
+      $main_thumbnail_url = (new DerivativeImage(
+        $main_derivative_params,
+        $album['representative']['src_image']
+      ))->get_url();
+    }
+
+    $extra_thumbnail_urls = array(null, null);
+    if (isset($extra_images[$album_id])) {
+      foreach (array_slice($extra_images[$album_id], 0, 2) as $index => $extra_image) {
+        $extra_thumbnail_urls[$index] = (new DerivativeImage(
+          $extra_derivative_params,
+          $extra_image['src_image']
+        ))->get_url();
+      }
+    }
+
+    $categories[] = array(
+      'id' => $album_id,
+      'parent_id' => intval($album['id_uppercat']),
+      'url' => $album['URL'],
+      'name' => $album['name'],
+      'description' => $album['comment'],
+      'image_count' => intval($album['count_images']),
+      'category_count' => intval($album['count_categories']),
+      'main_thumbnail_url' => $main_thumbnail_url,
+      'extra_thumbnail_urls' => $extra_thumbnail_urls,
+      'share_url' => isset($share_data['links'][$album_id])
+        ? $share_data['links'][$album_id]
+        : null,
+    );
+  }
+
+  return array(
+    'categories' => $categories,
+    'root_url' => get_root_url(),
+    'can_manage' => isset($user['status']) && in_array($user['status'], array('admin', 'webmaster'), true),
+    'share_album_active' => $share_data['active'],
+    'labels' => array(
+      'display_album' => l10n('display this album'),
+      'photo' => l10n('photo'),
+      'photos' => l10n('photos'),
+      'album' => l10n('album'),
+      'albums' => l10n('albums'),
+      'share_album' => l10n('Share album'),
+      'edit_album' => l10n('Edit album'),
+      'add_photos' => l10n('Add photos to the album'),
+    ),
   );
 }
 
