@@ -1,6 +1,7 @@
 {if !empty($thumbnails)}
   {strip}
     {assign var=thumbnail_layout_params value=$MACADAM_INDEX_LAYOUT_DERIVATIVE_PARAMS|default:$derivative_params}
+    {assign var=thumbnail_image_params value=$MACADAM_INDEX_SERVED_DERIVATIVE_PARAMS|default:$derivative_params}
     {html_style}
     .thumbnails SPAN,
     .thumbnails .wrap2 A,
@@ -20,7 +21,7 @@
     {/if}
     <div class="macadam-photos-grid macadam-size-{$thumbnail_layout_params->type}">
       {foreach from=$thumbnails item=thumbnail}
-        {assign var=derivative value=$pwg->derivative($derivative_params, $thumbnail.src_image)}
+        {assign var=derivative value=$pwg->derivative($thumbnail_image_params, $thumbnail.src_image)}
         {if !$derivative->is_cached()}
           {combine_script id='jquery.ajaxmanager' path='themes/default/js/plugins/jquery.ajaxmanager.js' load='footer'}
           {combine_script id='thumbnails.loader' path='themes/default/js/thumbnails.loader.js' require='jquery.ajaxmanager' load='footer'}

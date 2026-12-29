@@ -17,6 +17,21 @@ $tabsheet->assign();
 
 $config_send = array();
 
+$available_derivatives = array();
+foreach (ImageStdParams::get_defined_type_map() as $type => $params) {
+  if (in_array($type, array('xlarge', 'xxlarge'), true)) {
+    continue;
+  }
+  $available_derivatives[$type] = l10n($type);
+}
+$available_derivative_types = array_keys($available_derivatives);
+$default_index_photo_deriv = isset($available_derivatives['thumb'])
+  ? 'thumb'
+  : reset($available_derivative_types);
+$default_index_photo_deriv_hdpi = isset($available_derivatives['small'])
+  ? 'small'
+  : $default_index_photo_deriv;
+
 if (isset($_POST['submit_macadam'])) {
   $default_layout = isset($_POST['default_layout']) ? $_POST['default_layout'] : 'grid';
   if (!in_array($default_layout, array('grid', 'list'), true)) {
@@ -24,6 +39,18 @@ if (isset($_POST['submit_macadam'])) {
   }
 
   $config_send['default_layout'] = $default_layout;
+  $index_photo_deriv = isset($_POST['index_photo_deriv']) && is_string($_POST['index_photo_deriv'])
+    ? $_POST['index_photo_deriv']
+    : '';
+  $config_send['index_photo_deriv'] = in_array($index_photo_deriv, $available_derivative_types, true)
+    ? $index_photo_deriv
+    : $default_index_photo_deriv;
+  $index_photo_deriv_hdpi = isset($_POST['index_photo_deriv_hdpi']) && is_string($_POST['index_photo_deriv_hdpi'])
+    ? $_POST['index_photo_deriv_hdpi']
+    : '';
+  $config_send['index_photo_deriv_hdpi'] = in_array($index_photo_deriv_hdpi, $available_derivative_types, true)
+    ? $index_photo_deriv_hdpi
+    : $default_index_photo_deriv_hdpi;
   $color_scheme = isset($_POST['color_scheme']) ? $_POST['color_scheme'] : 'blue';
   if (!in_array($color_scheme, array('blue', 'green', 'orange', 'pink', 'bluenight', 'grayscale'), true)) {
     $color_scheme = 'blue';
@@ -56,6 +83,14 @@ $options = isset($conf['macadam']) ? safe_unserialize($conf['macadam']) : array(
 if (!is_array($options)) {
   $options = array();
 }
+$options['index_photo_deriv'] = isset($options['index_photo_deriv'])
+  && in_array($options['index_photo_deriv'], $available_derivative_types, true)
+  ? $options['index_photo_deriv']
+  : $default_index_photo_deriv;
+$options['index_photo_deriv_hdpi'] = isset($options['index_photo_deriv_hdpi'])
+  && in_array($options['index_photo_deriv_hdpi'], $available_derivative_types, true)
+  ? $options['index_photo_deriv_hdpi']
+  : $default_index_photo_deriv_hdpi;
 if (!isset($options['default_layout']) || !in_array($options['default_layout'], array('grid', 'list'), true)) {
   $options['default_layout'] = 'grid';
 }
@@ -78,6 +113,7 @@ $options['thumbnail_metadata'] = isset($options['thumbnail_metadata']) && is_arr
   ? array_values(array_intersect($thumbnail_metadata_fields, $options['thumbnail_metadata']))
   : array('format', 'filesize');
 
+$template->assign('available_derivatives', $available_derivatives);
 $template->set_filenames(array(
   'theme_admin_content' => dirname(__FILE__) . '/admin.tpl'
 ));

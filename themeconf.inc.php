@@ -480,43 +480,100 @@ SELECT i.id, i.name, i.file
  */
 
 /**
- * Selects a double-resolution derivative for photo thumbnails on HDPI screens.
+ * Selects standard derivatives for album photo thumbnails and their layout.
  */
 function macadam_get_index_derivative_params($derivative_params)
 {
-  global $template;
+  global $conf, $template;
 
-  $template->assign('MACADAM_INDEX_LAYOUT_DERIVATIVE_PARAMS', $derivative_params);
-
-  $device_pixel_ratio = isset($_COOKIE['macadam_device_pixel_ratio'])
-    && is_numeric($_COOKIE['macadam_device_pixel_ratio'])
-    ? floatval($_COOKIE['macadam_device_pixel_ratio'])
-    : 1;
-
-  if ($device_pixel_ratio < 1.5
-    || $derivative_params->max_width() >= 1000
-    || $derivative_params->max_height() >= 700) {
-    return $derivative_params;
+  $defined_params = ImageStdParams::get_defined_type_map();
+  $available_types = array();
+  foreach ($defined_params as $type => $params) {
+    if (!in_array($type, array('xlarge', 'xxlarge'), true)) {
+      $available_types[$type] = $params;
+    }
   }
 
-  $sizing = $derivative_params->sizing;
-  $min_width = isset($sizing->min_size[0]) ? intval($sizing->min_size[0]) * 2 : null;
-  $min_height = isset($sizing->min_size[1]) ? intval($sizing->min_size[1]) * 2 : null;
-  $hdpi_params = ImageStdParams::get_custom(
-    $derivative_params->max_width() * 2,
-    $derivative_params->max_height() * 2,
-    $sizing->max_crop,
-    $min_width,
-    $min_height
-  );
-  $hdpi_params->sharpen = $derivative_params->sharpen;
-  $hdpi_params->last_mod_time = $derivative_params->last_mod_time;
+  $options = isset($conf['macadam']) ? safe_unserialize($conf['macadam']) : array();
+  if (!is_array($options)) {
+    $options = array();
+  }
 
-  return $hdpi_params;
+  $default_type = 'thumb';
+  if (!isset($available_types[$default_type])) {
+    $available_type_names = array_keys($available_types);
+    $default_type = reset($available_type_names);
+  }
+  $default_hdpi_type = isset($available_types['small']) ? 'small' : $default_type;
+  $configured_type_option = isset($options['index_photo_deriv']) && is_string($options['index_photo_deriv'])
+    ? $options['index_photo_deriv']
+    : '';
+  $configured_type = isset($available_types[$configured_type_option])
+    ? $options['index_photo_deriv']
+    : $default_type;
+  $configured_hdpi_type_option = isset($options['index_photo_deriv_hdpi']) && is_string($options['index_photo_deriv_hdpi'])
+    ? $options['index_photo_deriv_hdpi']
+    : '';
+  $configured_hdpi_type = isset($available_types[$configured_hdpi_type_option])
+    ? $options['index_photo_deriv_hdpi']
+    : $default_hdpi_type;
+
+  $visitor_type = pwg_get_session_var('index_deriv');
+  $has_visitor_choice = is_string($visitor_type) && isset($defined_params[$visitor_type]);
+  $base_type = $has_visitor_choice ? $visitor_type : $configured_type;
+  $base_params = $defined_params[$base_type];
+  $served_params = $base_params;
+
+  $capabilities = isset($_COOKIE['macadam_device_pixel_ratio'])
+    && is_string($_COOKIE['macadam_device_pixel_ratio'])
+    ? explode('x', $_COOKIE['macadam_device_pixel_ratio'], 2)
+    : array();
+  $device_pixel_ratio = isset($capabilities[0]) && is_numeric($capabilities[0])
+    ? floatval($capabilities[0])
+    : 1;
+  $screen_width = isset($capabilities[1]) && is_numeric($capabilities[1])
+    ? intval($capabilities[1])
+    : 0;
+  $is_hdpi = ($device_pixel_ratio >= 2 && $screen_width >= 768) || $device_pixel_ratio >= 3;
+
+  if ($is_hdpi && !$has_visitor_choice) {
+    $hdpi_params = $available_types[$configured_hdpi_type];
+    if ($hdpi_params->max_width() >= $base_params->max_width()
+      && $hdpi_params->max_height() >= $base_params->max_height()) {
+      $served_params = $hdpi_params;
+    }
+  } elseif ($is_hdpi) {
+    $base_width = $base_params->max_width();
+    $base_height = $base_params->max_height();
+    $base_crop = $base_params->sizing->max_crop;
+    $smallest_larger_area = null;
+
+    foreach ($defined_params as $candidate) {
+      $candidate_width = $candidate->max_width();
+      $candidate_height = $candidate->max_height();
+      if ($candidate->sizing->max_crop != $base_crop
+        || $candidate_width < $base_width
+        || $candidate_height < $base_height
+        || ($candidate_width == $base_width && $candidate_height == $base_height)) {
+        continue;
+      }
+
+      $candidate_area = $candidate_width * $candidate_height;
+      if ($smallest_larger_area === null || $candidate_area < $smallest_larger_area) {
+        $served_params = $candidate;
+        $smallest_larger_area = $candidate_area;
+      }
+    }
+  }
+
+  $template->assign('MACADAM_INDEX_LAYOUT_DERIVATIVE_PARAMS', $base_params);
+  $template->assign('MACADAM_INDEX_SERVED_DERIVATIVE_PARAMS', $served_params);
+
+  return $base_params;
 }
 
 /**
- * Records the browser pixel ratio for choosing the derivative on later requests.
+ * Records the browser pixel ratio and viewport width for later derivative selection.
  */
 function macadam_set_device_pixel_ratio_cookie()
 {
@@ -524,7 +581,8 @@ function macadam_set_device_pixel_ratio_cookie()
 
   $cookie_path = json_encode(cookie_path());
   $script = 'try { document.cookie = "macadam_device_pixel_ratio=" + '
-    . '(window.devicePixelRatio || 1) + "; path=" + ' . $cookie_path . '; } catch (e) {}';
+    . '(window.devicePixelRatio || 1) + "x" + document.documentElement.clientWidth'
+    . ' + "; path=" + ' . $cookie_path . '; } catch (e) {}';
   $template->block_footer_script(null, $script);
 }
 

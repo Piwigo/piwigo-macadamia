@@ -52,6 +52,18 @@
       <legend>{'Layout options'|@translate}</legend>
       <ul>
         <li>
+          <label class="property" for="index_photo_deriv">{'Thumbnail size'|@translate}</label>
+          <select name="index_photo_deriv" id="index_photo_deriv">
+            {html_options options=$available_derivatives selected=$options.index_photo_deriv}
+          </select>
+        </li>
+        <li>
+          <label class="property" for="index_photo_deriv_hdpi">{'Size on high-density screens'|@translate}</label>
+          <select name="index_photo_deriv_hdpi" id="index_photo_deriv_hdpi">
+            {html_options options=$available_derivatives selected=$options.index_photo_deriv_hdpi}
+          </select>
+        </li>
+        <li>
           <span class="property">{'Default photo layout'|@translate}</span>
           <div class="option-group">
             <label for="default_layout_grid">

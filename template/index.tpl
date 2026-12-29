@@ -56,9 +56,8 @@
                       <span>{'Photo sizes'|@translate}</span>
                     </a>
                     <div id="derivativeSwitchBox" class="switchBox">
-                      {assign var=current_type value=$MACADAM_INDEX_LAYOUT_DERIVATIVE_PARAMS->type}
                       {foreach from=$image_derivatives item=image_derivative name=loop}
-                        {if $image_derivative.DISPLAY == ($current_type|@translate)}
+                        {if $image_derivative.SELECTED}
                           <span><i class="iconmaca-circled-true"></i>{$image_derivative.DISPLAY}</span>
                         {else}
                           <a href="{$image_derivative.URL}" rel="nofollow">{$image_derivative.DISPLAY}</a>
