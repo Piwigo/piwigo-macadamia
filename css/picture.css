@@ -106,12 +106,7 @@
 
 @media (min-width: 769px) {
   .carousel-strip-container {
-    width: calc(100% + 350px);
-  }
-
-  .macadam-carousel-strip {
-    justify-content: flex-start;
-    padding-right: calc(15px + 320px);
+    width: calc(100%);
   }
 }
 
