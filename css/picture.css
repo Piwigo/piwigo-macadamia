@@ -55,6 +55,16 @@
   display: block;
 }
 
+.macadam-photo-display .macadam-pdf {
+  width: 100%;
+}
+
+.macadam-photo-display .macadam-pdf embed {
+  display: block;
+  width: 100%;
+  height: 80vh;
+}
+
 .macadam-nav-arrow {
   min-width: 36px;
   height: 36px;

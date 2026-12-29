@@ -178,12 +178,18 @@
         {/if}
 
         <div class="macadam-photo-display">
-          <div id="theImage">
-            {$ELEMENT_CONTENT}
-            {if isset($U_SLIDESHOW_STOP)}
-              <p>[ <a href="{$U_SLIDESHOW_STOP}">{'stop the slideshow'|@translate}</a> ]</p>
+            {if isset($current.path_ext) and $current.path_ext == 'pdf' and isset($PDF_VIEWER_FILESIZE_THRESHOLD) and $current.filesize < $PDF_VIEWER_FILESIZE_THRESHOLD}
+              <div class="macadam-pdf">
+                <embed src="{$ROOT_URL}{$current.path}" type="application/pdf">
+              </div>
+            {else}
+              <div id="theImage">
+                {$ELEMENT_CONTENT}
+                {if isset($U_SLIDESHOW_STOP)}
+                  <p>[ <a href="{$U_SLIDESHOW_STOP}">{'stop the slideshow'|@translate}</a> ]</p>
+                {/if}
+              </div>
             {/if}
-          </div>
         </div>
 
         {if isset($next)}
