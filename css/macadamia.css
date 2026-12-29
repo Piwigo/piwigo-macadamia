@@ -543,7 +543,7 @@ BODY {
 
 .macadam-index-bar .macadam-derivative-switch > #derivativeSwitchBox > span i {
   position: absolute;
-  left: 16px;
+  left: 13px;
   width: 20px;
   color: inherit;
   font-size: 14px;
@@ -704,7 +704,6 @@ BODY {
 .macadam-actions-zone .dropdown-item-sizes .switchBox {
   right: calc(100% + 5px) !important;
   left: auto !important;
-  width: 220px;
   margin-right: 0;
   padding: 10px 0;
   border: 1px solid var(--color-border-light);
@@ -790,8 +789,10 @@ BODY {
   padding: 10px;
   margin: 0 auto 35px !important;
   max-width: 1080px;
-  /* margin-left: 4% !important;
-  margin-right: 4% !important; */
+  font-family: "Open Sans", sans-serif;
+  font-size: 12px;
+  color: var(--color-variable-1);
+  font-weight: 400;
 }
 
 /* Word filter */
@@ -1417,7 +1418,8 @@ span.tag-separator-plus .iconmaca-plus {
 
   .macadam-pagination {
     gap: 6px;
-    margin-top: 25px;
+    margin-top: 40px;
+    margin-bottom: 10px;
   }
 
   .macadam-pagination-button {
@@ -1438,5 +1440,54 @@ span.tag-separator-plus .iconmaca-plus {
   .macadam-header-banner {
     align-items: end !important;
     padding-bottom: 25px !important;
+  }
+
+  .macadam-actions-zone .album-dropdown-menu>.dropdown-item-sizes>.dropdown-item {
+    font-weight: 400;
+    font-size: 13px;
+  }
+
+  .macadam-actions-zone .album-dropdown-menu>.dropdown-item-sort>.dropdown-item i {
+    width: 15px;
+    font-size: 14px;
+    margin-right: 5px;
+  }
+
+  .macadam-actions-zone .dropdown-container .album-dropdown-menu {
+    padding: 4px 0px;
+    right: -10px;
+  }
+
+  .macadam-actions-zone .dropdown-container>.album-dropdown-menu>i.index {
+    top: 18px!important;
+    left: 7px!important;
+  }
+
+  .macadam-actions-zone .dropdown-item-sizes .switchBox {
+    width: unset;
+    padding: 3px 0;
+  }
+
+  .macadam-actions-zone .dropdown-item-sort .switchBox {
+    right: calc(100% + 5px)!important;
+    padding: 5px 0
+  }
+
+  .macadam-actions-zone #sortOrderBox a, .macadam-actions-zone #sortOrderBox>span {
+    padding: 0 10px 0 0;
+    min-height: 20px;
+  }
+
+  .macadam-actions-zone #sortOrderBox a, .macadam-actions-zone #sortOrderBox>span {
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .macadam-actions-zone #sortOrderBox>span {
+    font-weight: 800;
+  }
+
+  .macadam-actions-zone #sortOrderBox .sort-order-icon {
+    margin-right: 2px;
   }
 }

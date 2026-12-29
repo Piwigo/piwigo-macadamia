@@ -45,7 +45,7 @@
               <i class="iconmaca-wheel"></i>
             </a>
             <div class="album-dropdown-menu">
-              <i class="iconmaca-arrow-left index"></i>
+              <i class="iconmaca-arrow-left index iconmaca-arrow-left-derivative"></i>
               {if !empty($image_derivatives)}
                 <div class="dropdown-item-sizes macadam-derivative-switch">
                   {strip}
@@ -56,9 +56,10 @@
                       <span>{'Photo sizes'|@translate}</span>
                     </a>
                     <div id="derivativeSwitchBox" class="switchBox">
+                      {assign var=current_type value=$MACADAM_INDEX_LAYOUT_DERIVATIVE_PARAMS->type}
                       {foreach from=$image_derivatives item=image_derivative name=loop}
-                        {if $image_derivative.SELECTED}
-                          <span><i class=" iconmaca-circled-true"></i>{$image_derivative.DISPLAY}</span>
+                        {if $image_derivative.DISPLAY == ($current_type|@translate)}
+                          <span><i class="iconmaca-circled-true"></i>{$image_derivative.DISPLAY}</span>
                         {else}
                           <a href="{$image_derivative.URL}" rel="nofollow">{$image_derivative.DISPLAY}</a>
                         {/if}

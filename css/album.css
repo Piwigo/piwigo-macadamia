@@ -357,6 +357,21 @@
   .macadam-album-header {
     min-width: 0 !important;
   }
+  
+  .macadam-album-header {
+    margin-bottom: 0;
+  }
+
+  .album-description:not(.empty-desc) {
+    margin-top: 15px;
+  }
+
+  .content .additional_info {
+    margin-left: -20px !important;
+    margin-right: -20px !important;
+    text-align: start !important;
+    padding: 15px 33px  !important;
+  }
 
   .album-meta,
   .album-title {
@@ -368,6 +383,6 @@
   }
 
   .macadam-albums-container.macadam-main-grid-active.view-grid .album-actions-trigger {
-    margin-top: 8px !important;
+    margin-top: 3px !important;
   }
 }
