@@ -1,3 +1,7 @@
 #ato_header {
   left: 61px !important;
 }
+
+#ato_header_closed:not(.smartpocket) {
+  left: 70px !important;
+}
