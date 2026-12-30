@@ -117,43 +117,91 @@
       });
     });
 
-    document.querySelectorAll('.macadam-derivative-link').forEach(function (link) {
-      link.addEventListener('click', function (event) {
-        event.preventDefault();
-        if (!image) return;
-        image.removeAttribute('width');
-        image.removeAttribute('height');
-        image.src = link.dataset.url;
-        image.classList.add('macadam-natural-size');
-        image.useMap = '#map' + link.dataset.type;
-        document.cookie = 'picture_deriv=' + link.dataset.save + ';path=' + cookiePath;
-        document.cookie = 'macadam_auto_derivative=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=' + cookiePath;
-        document.querySelectorAll('#derivativeSwitchBox .switchCheck').forEach(function (item) {
-          item.style.visibility = 'hidden';
-        });
-        var checked = document.getElementById('derivativeChecked' + link.dataset.type);
-        if (checked) checked.style.visibility = 'visible';
-      });
-    });
+    var links = Array.from(document.querySelectorAll('.macadam-derivative-link'));
+    var sizes = links.map(function (link) {
+      return { type: link.dataset.type, save: link.dataset.save, url: link.dataset.url,
+        width: Number(link.dataset.width), height: Number(link.dataset.height) };
+    }).sort(function (a, b) { return a.width - b.width; });
+    var base = null;
 
-    var derivatives = Array.from(document.querySelectorAll('.macadam-derivative-link')).map(function (link) {
-      return { type: link.dataset.type, url: link.dataset.url, width: Number(link.dataset.width), height: Number(link.dataset.height) };
-    });
-    if (image && display && derivatives.length &&
-        document.cookie.indexOf('picture_deriv=') === -1 &&
-        document.cookie.indexOf('macadam_auto_derivative=1') === -1) {
-      var availableWidth = display.clientWidth;
-      var availableHeight = window.innerHeight * 0.8;
-      var smallest = derivatives.reduce(function (a, b) { return a.width < b.width ? a : b; });
-      var selected = derivatives.filter(function (item) {
-        return item.width <= availableWidth && item.height <= availableHeight;
-      }).sort(function (a, b) { return b.width - a.width; })[0] || smallest;
+    function shownWidth() {
+      return Math.floor(Math.min(base.width, display.clientWidth,
+        window.innerHeight * 0.8 * base.width / base.height));
+    }
+
+    function scaleImageMap() {
+      if (!image.useMap || !image.naturalWidth) return;
+      var map = document.querySelector('map[name="' + image.useMap.slice(1) + '"]');
+      if (!map) return;
+      var ratio = image.clientWidth / image.naturalWidth;
+      map.querySelectorAll('area').forEach(function (area) {
+        if (!area.dataset.coords) area.dataset.coords = area.getAttribute('coords');
+        area.coords = area.dataset.coords.split(',').map(function (value) {
+          return Math.round(value * ratio);
+        }).join(',');
+      });
+    }
+
+    function applyWidth() {
+      if (!base) return;
+      var served;
+      if (document.fullscreenElement) {
+        image.style.removeProperty('width');
+        served = sizes[sizes.length - 1];
+      } else {
+        var width = shownWidth();
+        image.style.setProperty('width', width + 'px', 'important');
+        var needed = width * (window.devicePixelRatio || 1);
+        served = sizes.find(function (s) { return s.width >= needed - 1; }) || sizes[sizes.length - 1];
+      }
+      image.useMap = '#map' + served.type;
+      if (image.getAttribute('src') !== served.url) {
+        image.removeAttribute('data-src');
+        image.src = served.url;
+      }
+      scaleImageMap();
+    }
+
+    function show(choice) {
+      base = choice;
       image.removeAttribute('width');
       image.removeAttribute('height');
-      image.src = selected.url;
-      image.useMap = '#map' + selected.type;
-      document.cookie = 'picture_deriv=' + selected.type + ';path=' + cookiePath;
-      document.cookie = 'macadam_auto_derivative=1;path=' + cookiePath;
+      image.removeAttribute('data-src');
+      applyWidth();
+      document.querySelectorAll('#derivativeSwitchBox .switchCheck').forEach(function (item) {
+        item.style.visibility = item.id === 'derivativeChecked' + base.type ? 'visible' : 'hidden';
+      });
+    }
+
+    if (image && display && sizes.length) {
+      image.addEventListener('load', scaleImageMap);
+      window.addEventListener('resize', applyWidth);
+      document.addEventListener('fullscreenchange', applyWidth);
+
+      links.forEach(function (link) {
+        link.addEventListener('click', function (event) {
+          event.preventDefault();
+          document.cookie = 'picture_deriv=' + link.dataset.save + ';path=' + cookiePath;
+          show(sizes.find(function (s) { return s.type === link.dataset.type; }));
+        });
+      });
+
+      var checked = sizes.find(function (s) {
+        var mark = document.getElementById('derivativeChecked' + s.type);
+        return mark && mark.style.visibility !== 'hidden';
+      });
+      var fitting = sizes.filter(function (s) {
+        return s.width <= display.clientWidth && s.height <= window.innerHeight * 0.8;
+      }).pop() || sizes[0];
+
+      if (document.cookie.indexOf('picture_deriv=') === -1 &&
+          document.cookie.indexOf('macadam_auto_derivative=1') === -1) {
+        document.cookie = 'picture_deriv=' + fitting.save + ';path=' + cookiePath;
+        document.cookie = 'macadam_auto_derivative=1;path=' + cookiePath;
+        show(fitting);
+      } else {
+        show(checked || fitting);
+      }
     }
 
     var caddie = document.querySelector('.js-add-to-caddie');
