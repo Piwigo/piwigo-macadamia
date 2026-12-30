@@ -218,6 +218,22 @@
                 </div>
               </li>
             {/if}
+            {if isset($blocks)}
+              {foreach from=$blocks key=id item=block}
+                {if $id != 'mbMenu' && $id != 'mbSpecials' && $id != 'mbUserCollection'
+                    && $id != 'mbCategories' && $id != 'mbTags' && $id != 'mbIdentification'}
+                  <li class="explore-block">
+                    <dl id="{$id}">
+                      {if !empty($block->template)}
+                        {include file=$block->template|@get_extent:$id}
+                      {else}
+                        {$block->raw_content}
+                      {/if}
+                    </dl>
+                  </li>
+                {/if}
+              {/foreach}
+            {/if}
           </ul>
         </div>
       </div>

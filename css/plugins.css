@@ -5,3 +5,46 @@
 #ato_header_closed:not(.smartpocket) {
   left: 70px !important;
 }
+
+.explore-block {
+  padding: 0 50px 20px;
+  font-family: "Open Sans", sans-serif;
+  font-size: 14px;
+}
+
+.explore-block dl,
+.explore-block dd,
+.explore-block ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.explore-block dt {
+  margin-bottom: 10px;
+  padding-top: 15px;
+  border-top: 1px solid var(--color-border-lighter);
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-variable-4);
+}
+
+.explore-block a {
+  font-weight: 600;
+  color: var(--color-variable-1);
+  text-decoration: none;
+  transition: color 0.3s ease;
+}
+
+.explore-block a:hover {
+  color: var(--color-variable-4);
+}
+
+.explore-block .randompicdd img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 8px;
+}
