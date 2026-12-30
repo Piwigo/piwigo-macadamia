@@ -48,3 +48,12 @@
   margin: 0 auto;
   border-radius: 8px;
 }
+
+@media (max-width: 768px) {
+  .explore-block dt,
+  .explore-block dd {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+  }
+}
