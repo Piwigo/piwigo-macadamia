@@ -8,7 +8,7 @@
     var dropdownContainer = dropdownMenu && dropdownMenu.parentElement;
     var image = document.getElementById('theMainImage');
     var display = document.querySelector('.macadam-photo-display');
-    var cookiePath = root.getAttribute('data-cookie-path') || '/';
+    var cookiePath = root.getAttribute('data-macadam-base-path') || '/';
     var rootUrl = root.getAttribute('data-root-url') || '';
 
     var openRatingForm = document.getElementById('openRatingForm');

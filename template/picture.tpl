@@ -14,7 +14,7 @@
 
   {if !empty($PLUGIN_PICTURE_BEFORE)}{$PLUGIN_PICTURE_BEFORE}{/if}
 
-  <div class="macadam-picture-container" data-root-url="{$ROOT_URL|escape:'html'}" data-cookie-path="{$COOKIE_PATH|escape:'html'}">
+  <div class="macadam-picture-container" data-root-url="{$ROOT_URL|escape:'html'}" data-macadam-base-path="{$COOKIE_PATH|escape:'html'}">
 
     <div class="macadam-picture-viewer">
 
