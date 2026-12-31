@@ -92,7 +92,8 @@ SELECT i.id, i.path, i.representative_ext
   WHERE i.id = ' . $header_image_id . '
     AND uc.user_id = ' . intval($user['id']) . '
   LIMIT 1
-;';
+;
+';
     $result = pwg_query($query);
     if ($result && $row = pwg_db_fetch_assoc($result)) {
       $header_image_url = DerivativeImage::url(IMG_LARGE, new SrcImage($row));
@@ -179,10 +180,22 @@ function macadam_smarty_get_extra_images($params, $smarty)
  */
 function macadam_get_extra_images($albums)
 {
-  global $user;
+  global $user, $conf;
 
   $extra_images_by_album = array();
   $album_queries = array();
+
+  $picture_exts = !empty($conf['picture_ext']) && is_array($conf['picture_ext'])
+    ? array_map('pwg_db_real_escape_string', $conf['picture_ext'])
+    : array('jpg', 'JPG', 'jpeg', 'JPEG', 'png', 'PNG', 'gif', 'GIF', 'webp', 'WEBP');
+
+  $ext_conditions = array();
+  foreach ($picture_exts as $ext) {
+    $ext_conditions[] = 'i.path LIKE "%.' . $ext . '"';
+  }
+  $picture_only_sql = !empty($ext_conditions)
+    ? ' AND (' . implode(' OR ', $ext_conditions) . ')'
+    : '';
 
   foreach ($albums as $album) {
     if (!isset($album['id'])) {
@@ -209,7 +222,8 @@ function macadam_get_extra_images($albums)
          OR c.uppercats LIKE "' . $album_id . ',%"
          OR c.uppercats LIKE "%,' . $album_id . ',%"
          OR c.uppercats LIKE "%,' . $album_id . '")
-    AND i.id != ' . $main_img_id . '
+    AND i.id != ' . $main_img_id . $picture_only_sql . '
+  ' . get_sql_condition_FandF(array('visible_images' => 'i.id'), 'AND') . '
   ORDER BY i.date_available DESC
   LIMIT 2
 )';
@@ -247,7 +261,10 @@ function macadam_assign_share_album_data()
   if (isset($pwg_loaded_plugins['ShareAlbum'])) {
     $sharealbum_active = true;
 
-    $query_share = "SELECT cat, code FROM " . SHAREALBUM_TABLE;
+    $query_share = '
+SELECT cat, code
+  FROM ' . SHAREALBUM_TABLE . '
+;';
     $result_share = pwg_query($query_share);
 
     if ($result_share) {
@@ -350,6 +367,7 @@ SELECT c.id, c.name, c.permalink, c.id_uppercat, c.comment, uc.count_images, uc.
   FROM ' . CATEGORIES_TABLE . ' c
     INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' uc ON c.id = uc.cat_id AND uc.user_id = ' . intval($user['id']) . '
     LEFT JOIN ' . IMAGES_TABLE . ' i ON i.id = c.representative_picture_id
+      ' . get_sql_condition_FandF(array('visible_images' => 'i.id'), 'AND') . '
   WHERE c.visible = \'true\'' . $parent_condition . $empty_condition . '
   ORDER BY c.global_rank
 ;';
@@ -373,13 +391,15 @@ function macadam_get_visible_album_tree()
   $empty_condition = !empty($conf['display_empty_categories']) ? '' : ' AND uc.count_images > 0';
   $query = '
 SELECT c.id, c.name, c.permalink, c.id_uppercat, c.comment, uc.count_images, uc.count_categories,
-       i.id AS img_id, i.path, i.representative_ext
+    i.id AS img_id, i.path, i.representative_ext
   FROM ' . CATEGORIES_TABLE . ' c
     INNER JOIN ' . USER_CACHE_CATEGORIES_TABLE . ' uc ON c.id = uc.cat_id AND uc.user_id = ' . intval($user['id']) . '
     LEFT JOIN ' . IMAGES_TABLE . ' i ON i.id = c.representative_picture_id
+    ' . get_sql_condition_FandF(array('visible_images' => 'i.id'), 'AND') . '
   WHERE c.visible = \'true\'' . $empty_condition . '
   ORDER BY c.global_rank
-;';
+;
+';
   $result = pwg_query($query);
 
   $albums_by_id = array();
@@ -447,29 +467,33 @@ SELECT COUNT(*) AS album_count
   $template->assign('MACADAM_TOTAL_ALBUMS', $total_albums);
   $template->assign('MACADAM_TOTAL_IMAGES', $total_images);
 
-  $query_tags = 'SELECT id, name, url_name FROM ' . TAGS_TABLE . ' ORDER BY name ASC;';
-  $result_tags = pwg_query($query_tags);
-  $header_tags = array();
-  while ($row = pwg_db_fetch_assoc($result_tags)) {
-    $row['URL'] = make_index_url(array('tags' => array($row)));
-    $header_tags[] = $row;
+  include_once(PHPWG_ROOT_PATH . 'include/functions_tag.inc.php');
+  $header_tags = get_available_tags();
+  usort($header_tags, 'tag_alpha_compare');
+  foreach ($header_tags as $position => $tag) {
+    $header_tags[$position]['URL'] = make_index_url(array('tags' => array($tag)));
   }
   $template->assign('MACADAM_HEADER_TAGS', $header_tags);
 
-  $query_favs = '
+    $query_favs = '
 SELECT i.id, i.name, i.file
   FROM ' . FAVORITES_TABLE . ' uf
     INNER JOIN ' . IMAGES_TABLE . ' i ON i.id = uf.image_id
-  WHERE uf.user_id = ' . $user['id'] . '
+  WHERE uf.user_id = ' . intval($user['id']) . '
   ORDER BY i.date_available DESC
   LIMIT 10
-;';
-  $result_favs = pwg_query($query_favs);
+;
+';
+  $favorites = query2array($query_favs);
+  $allowed = macadam_allowed_image_ids(array_column($favorites, 'id'));
   $header_favorites = array();
-  while ($row = pwg_db_fetch_assoc($result_favs)) {
-    $name = !empty($row['name']) ? $row['name'] : $row['file'];
-    $url = make_picture_url(array('image_id' => $row['id']));
-    $header_favorites[] = array('name' => $name, 'URL' => $url);
+  foreach ($favorites as $row) {
+    if (in_array($row['id'], $allowed)) {
+      $header_favorites[] = array(
+        'name' => !empty($row['name']) ? $row['name'] : $row['file'],
+        'URL' => make_picture_url(array('image_id' => $row['id'])),
+      );
+    }
   }
   $template->assign('MACADAM_HEADER_FAVORITES', $header_favorites);
 }
@@ -624,7 +648,8 @@ function macadam_get_thumbnail_details($tpl_thumbnails)
 SELECT id, file, filesize, date_creation, author, date_available
   FROM ' . IMAGES_TABLE . '
   WHERE id IN (' . implode(',', $image_ids) . ')
-;';
+;
+';
   $result = pwg_query($query);
   $details = array();
   while ($row = pwg_db_fetch_assoc($result)) {
@@ -765,7 +790,8 @@ function macadam_get_picture_thumbnails()
 SELECT id, name, file, path
   FROM ' . IMAGES_TABLE . '
   WHERE id IN (' . implode(',', $window_items) . ')
-;';
+;
+';
   $result = pwg_query($query);
 
   $images_data = array();
@@ -926,29 +952,52 @@ function macadam_ws_get_subalbums($params, $service)
 }
 
 /**
- * Returns thumbnail/full-size URLs for a requested image window.
+ * keeps only the image IDs that the current user is allowed to see.
  */
-function macadam_ws_get_image_window($params, $service)
+function macadam_allowed_image_ids($ids)
 {
-  global $page;
-
-  $ids = array_values(array_filter(array_map(
-    'intval',
-    explode(',', $params['ids'])
-  ), function ($id) { return $id > 0; }));
-  $offset = max(0, intval($params['offset']));
-  $limit = min(25, max(1, intval($params['limit'])));
-  $window_ids = array_slice($ids, $offset, $limit);
-
-  if (empty($window_ids)) {
+  $ids = array_filter(array_map('intval', $ids));
+  if (empty($ids)) {
     return array();
   }
-
   $query = '
+SELECT DISTINCT i.id
+  FROM ' . IMAGES_TABLE . ' i
+    INNER JOIN ' . IMAGE_CATEGORY_TABLE . ' ic ON ic.image_id = i.id
+  WHERE i.id IN (' . implode(',', $ids) . ')
+    ' . get_sql_condition_FandF(
+    array(
+    'forbidden_categories' => 'ic.category_id',
+    'visible_categories' => 'ic.category_id',
+    'visible_images' => 'i.id'
+    ),
+    'AND'
+);
+    return query2array($query, null, 'id');
+    }
+    /**
+    * Returns thumbnail/full-size URLs for a requested image window.
+    */
+    function macadam_ws_get_image_window($params, $service)
+    {
+    global $page;
+    $ids = array_values(array_filter(array_map(
+    'intval',
+    explode(',', $params['ids'])
+    ), function ($id) { return $id > 0; }));
+    $offset = max(0, intval($params['offset']));
+    $limit = min(25, max(1, intval($params['limit'])));
+    $window_ids = array_slice($ids, $offset, $limit);
+    $window_ids = array_intersect($window_ids, macadam_allowed_image_ids($window_ids));
+    if (empty($window_ids)) {
+    return array();
+    }
+    $query = '
 SELECT id, name, file, path
   FROM ' . IMAGES_TABLE . '
   WHERE id IN (' . implode(',', $window_ids) . ')
-;';
+;
+';
   $result = pwg_query($query);
   $images_data = array();
   while ($row = pwg_db_fetch_assoc($result)) {
@@ -964,10 +1013,11 @@ SELECT id, name, file, path
     $img = $images_data[$img_id];
     $url_params = array('image_id' => $img['id']);
     if (!empty($params['category_id'])) {
-      $category_result = pwg_query('
+            $category_result = pwg_query('
 SELECT id, name, permalink
   FROM ' . CATEGORIES_TABLE . '
   WHERE id = ' . intval($params['category_id']) . '
+  ' . get_sql_condition_FandF(array('forbidden_categories' => 'id'), 'AND') . '
 LIMIT 1
 ;');
       if ($category_row = pwg_db_fetch_assoc($category_result)) {
@@ -1178,9 +1228,11 @@ function macadam_assign_calendar_available_dates()
 
   $query = '
 SELECT DISTINCT
-  ' . pwg_db_get_year($date_field) . ' AS period_year,
-  ' . pwg_db_get_month($date_field) . ' AS period_month
-FROM ' . IMAGES_TABLE . ' i';
+    ' . pwg_db_get_year($date_field) . ' AS period_year,
+    ' . pwg_db_get_month($date_field) . ' AS period_month
+  FROM ' . IMAGES_TABLE . ' i
+;
+';
 
   if (isset($page['section']) && $page['section'] === 'categories') {
     $query .= '
@@ -1600,9 +1652,12 @@ function macadam_assign_calendar_thumbnails()
   // The SQL retrieves image data and the day number in a single query.
   // It intentionally returns all matching photos in the month: filtering
   // to three thumbnails happens below, once per day.
-  $query = 'SELECT i.id, i.file, i.representative_ext, i.path, i.width, i.height, i.rotation,
+  $query = '
+SELECT i.id, i.file, i.representative_ext, i.path, i.width, i.height, i.rotation,
     ' . pwg_db_get_dayofmonth($date_field) . ' AS day_number
-FROM ' . IMAGES_TABLE . ' i';
+  FROM ' . IMAGES_TABLE . ' i
+;
+';
 
   // Limit category views to the current album and its sub-albums.
   // USER_CACHE_CATEGORIES also applies Piwigo's visibility rules.
@@ -1644,6 +1699,7 @@ WHERE i.id IN (' . implode(',', array_map('intval', $page['items'])) . ')';
       intval(date('t', mktime(0, 0, 0, $month, 1, $year)))
     )) . '"
   AND i.' . $date_field . ' IS NOT NULL
+  ' . get_sql_condition_FandF(array('visible_images' => 'i.id'), 'AND') . '
 ORDER BY i.' . $date_field . ' DESC';
 
   // Keep at most three derivatives for each day. This makes the loop cheap:
