@@ -1230,9 +1230,7 @@ function macadam_assign_calendar_available_dates()
 SELECT DISTINCT
     ' . pwg_db_get_year($date_field) . ' AS period_year,
     ' . pwg_db_get_month($date_field) . ' AS period_month
-  FROM ' . IMAGES_TABLE . ' i
-;
-';
+  FROM ' . IMAGES_TABLE . ' i';
 
   if (isset($page['section']) && $page['section'] === 'categories') {
     $query .= '
@@ -1655,9 +1653,7 @@ function macadam_assign_calendar_thumbnails()
   $query = '
 SELECT i.id, i.file, i.representative_ext, i.path, i.width, i.height, i.rotation,
     ' . pwg_db_get_dayofmonth($date_field) . ' AS day_number
-  FROM ' . IMAGES_TABLE . ' i
-;
-';
+  FROM ' . IMAGES_TABLE . ' i';
 
   // Limit category views to the current album and its sub-albums.
   // USER_CACHE_CATEGORIES also applies Piwigo's visibility rules.
