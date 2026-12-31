@@ -6,6 +6,16 @@
   left: 70px !important;
 }
 
+@media (max-width: 768px) {
+  #ato_header {
+    left: 0 !important;
+  }
+
+  #ato_header_closed:not(.smartpocket) {
+    left: 10px !important;
+  }
+}
+
 .explore-block {
   padding: 0 50px 20px;
   font-family: "Open Sans", sans-serif;

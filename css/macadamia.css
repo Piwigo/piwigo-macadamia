@@ -795,9 +795,10 @@ BODY {
   font-weight: 400;
 }
 
-/* Word filter */
+/* Filters */
 
-.filter-word-form {
+.filter-word-form,
+.mcs-container .filter-form {
   box-sizing: border-box;
   width: 360px;
   gap: 12px;
@@ -810,7 +811,8 @@ BODY {
   font-family: "Open Sans", sans-serif;
 }
 
-.filter-word-form .filter-form-title {
+.filter-word-form .filter-form-title,
+.mcs-container .filter-form .filter-form-title {
   margin: 0 0 10px;
   padding-right: 70px;
   color: var(--color-variable-1);
@@ -818,11 +820,13 @@ BODY {
   font-weight: 600;
 }
 
-.filter-word-form .filter-form-title::before {
+.filter-word-form .filter-form-title::before,
+.mcs-container .filter-form .filter-form-title::before {
   margin-right: 8px;
 }
 
-.filter-word-form .filter-actions {
+.filter-word-form .filter-actions,
+.mcs-container .filter-form .filter-actions {
   top: 16px;
   right: 16px;
   gap: 8px;
@@ -830,11 +834,13 @@ BODY {
   font-size: 12px;
 }
 
-.filter-word-form .filter-actions > * {
+.filter-word-form .filter-actions > *,
+.mcs-container .filter-form .filter-actions > * {
   transition: color 0.2s ease;
 }
 
-.filter-word-form .filter-actions > *:hover {
+.filter-word-form .filter-actions > *:hover,
+.mcs-container .filter-form .filter-actions > *:hover {
   color: var(--color-variable-1);
 }
 
@@ -846,13 +852,15 @@ BODY {
 }
 
 .filter-word-form .word-search-options label,
-.filter-word-form .search-params label {
+.filter-word-form .search-params label,
+.mcs-container .filter-form label {
   color: var(--color-text-gray);
   font-size: 13px;
   line-height: 1.3;
 }
 
-.filter-word-form #word-search {
+.filter-word-form #word-search,
+.filter-form.filter-expert-form input#expert-search {
   box-sizing: border-box;
   width: 100%;
   height: 36px;
@@ -865,7 +873,38 @@ BODY {
   outline: none;
 }
 
-.filter-word-form #word-search:focus {
+.filter-tag-form .selectize-input,
+.filter-author-form .selectize-input {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  background: var(--color-surface-light);
+  border: 1px solid var(--color-border-light);
+  border-radius: 5px;
+  color: var(--color-variable-1);
+  outline: none;
+}
+
+.filter-tag-form .selectize-input input,
+.filter-author-form .selectize-input input {
+  background: var(--color-surface-light);
+  color: var(--color-variable-1);
+}
+
+.filter-form.filter-tag-form .filter-validate,
+.filter-form.filter-author-form .filter-validate {
+  margin-top: 0;
+}
+
+.filter-form.filter-tag-form .form-container,
+.filter-form.filter-author-form .form-container {
+  gap: 10px;
+}
+
+.filter-word-form #word-search:focus,
+.filter-tag-form .selectize-input:focus,
+.filter-author-form .selectize-input:focus,
+.filter-form.filter-expert-form input#expert-search:focus {
   border-color: var(--color-variable-4);
   box-shadow: 0 0 0 2px var(--color-album-badges);
 }
@@ -890,12 +929,15 @@ BODY {
 }
 
 .filter-word-form input[type="radio"],
-.filter-word-form input[type="checkbox"] {
+.filter-word-form input[type="checkbox"],
+.mcs-container .filter-form input[type="radio"],
+.mcs-container .filter-form input[type="checkbox"] {
   accent-color: var(--color-variable-4);
   margin: 2px 0 0;
 }
 
-.filter-word-form .filter-validate {
+.filter-word-form .filter-validate,
+.mcs-container .filter-form .filter-validate {
   align-self: flex-end;
   margin: 10px 0 0;
   padding: 8px 14px;
@@ -907,7 +949,8 @@ BODY {
   transition: background-color 0.2s ease;
 }
 
-.filter-word-form .filter-validate:hover {
+.filter-word-form .filter-validate:hover,
+.mcs-container .filter-form .filter-validate:hover {
   background: var(--color-variable-4);
 }
 
@@ -917,6 +960,101 @@ BODY {
 
 .filter input[name="search_allwords"], .filter #authors, .filter #tags {
   width: unset;
+}
+
+.mcs-container .filter-form .add-album-button label,
+.mcs-container .filter-form .add-person-button label {
+  background: var(--color-surface-light);
+  color: var(--color-variable-4);
+}
+
+.filetypes-option:nth-child(odd), .added_by-option:nth-child(odd), .preset_posted_date .date_posted-option:nth-child(odd) label, .preset_posted_date .date_posted-option:nth-child(odd) i, .custom_posted_date .date_posted-option:nth-child(odd) .year_input label, .custom_posted_date .date_posted-option:nth-child(odd) .year_input i, .custom_posted_date .date_posted-option:nth-child(even) .month_input label, .custom_posted_date .date_posted-option:nth-child(even) .month_input i, .custom_posted_date .days_container .date_posted-option:nth-child(odd) label, .custom_posted_date .days_container .date_posted-option:nth-child(odd) i, .ratios-option:nth-child(odd), .ratings-option:nth-child(odd) {
+  background: var(--color-surface-light);
+}
+
+.mcs-container .filter-form .min_input,
+.mcs-container .filter-form .max_input {
+  max-width: 49%;
+}
+
+.mcs-container .filter-form .min_input input,
+.mcs-container .filter-form .max_input input {
+  max-width: 95%;
+  padding: 2 5px;
+}
+
+.filter .max_input P {
+  text-align: right;
+}
+
+.filetypes-option label .ext-badge, .added_by-option label .added_by-badge, .date_posted-badge, .ratios-option label .ratio-badge, .ratings-option label .ratings-badge {
+  background: var(--color-variable-3);
+  color: var(--color-white);
+}
+
+.slider-info {
+  color: var(--color-variable-3);
+}
+
+.ui-slider-range.ui-widget-header.ui-corner-all {
+  border: 1px solid var(--color-variable-3);
+}
+
+.ui-slider .ui-slider-range {
+  background: var(--color-variable-3);
+}
+
+.ui-state-default, .ui-widget-content .ui-state-default, .ui-widget-header .ui-state-default {
+  border: 1px solid var(--color-variable-3);
+  background: var(--color-variable-3);
+}
+
+.filter-tag-form .selectize-control.multi .selectize-input>div, .filter-tag-form .selectize-control.multi .selectize-input [data-value].active, .filter-author-form .selectize-control.multi .selectize-input>div, .filter-author-form .selectize-control.multi .selectize-input [data-value].active, .filter-added_by-form .selectize-control.multi .selectize-input>div, .filter-added_by-form .selectize-control.multi .selectize-input [data-value].active
+{
+  background: var(--color-variable-3);
+  color: var(--color-white);
+}
+
+.filter-tag-form .selectize-dropdown, .filter-author-form .selectize-dropdown, .filter-added_by-form .selectize-dropdown {
+  background: var(--color-white);
+  border: 1px solid var(--color-border-light);
+  box-shadow: 0 4px 12px var(--color-transparent-black-15);
+}
+
+.filter-tag-form .selectize-dropdown .selectize-dropdown-content {
+  background: var(--color-white);
+}
+
+.filter-tag-form .selectize-dropdown .option.active, .filter-author-form .selectize-dropdown .option.active, .filter-added_by-form .selectize-dropdown .option.active {
+  background: var(--color-variable-3);
+  color: var(--color-white);
+}
+
+.linkedAlbumPopInContainer,
+.modal-content {
+  background: var(--color-white);
+}
+
+.people-card {
+  background-color: var(--color-surface-light) !important;
+}
+
+@media (max-width: 768px) {
+  .mcs-container .filter-form {
+    width: 100vw !important;
+    min-width: 0 !important;
+    border-top: 1px solid var(--color-variable-1)!important;
+    border-bottom: 1px solid var(--color-variable-1)!important;
+  }
+  
+  .arrow-fill {
+    fill: var(--color-variable-1) !important;
+  }
+
+  .arrow-border {
+    fill: var(--color-variable-1) !important;
+    stroke: var(--color-variable-1) !important;
+  }
 }
 
 /* TAGS  */
@@ -1476,11 +1614,9 @@ span.tag-separator-plus .iconmaca-plus {
   .macadam-actions-zone #sortOrderBox a, .macadam-actions-zone #sortOrderBox>span {
     padding: 0 10px 0 0;
     min-height: 20px;
-  }
-
-  .macadam-actions-zone #sortOrderBox a, .macadam-actions-zone #sortOrderBox>span {
     font-size: 10px;
     font-weight: 600;
+    letter-spacing: -0.05em;
   }
 
   .macadam-actions-zone #sortOrderBox>span {
@@ -1489,5 +1625,30 @@ span.tag-separator-plus .iconmaca-plus {
 
   .macadam-actions-zone #sortOrderBox .sort-order-icon {
     margin-right: 2px;
+  }
+
+  body .infos {
+    margin: 12px 20px !important;
+  }
+
+  .mcs-no-result {
+    margin-top: 50px;
+    margin-bottom: 50px;
+  }
+
+  body:not(#thePicturePage) .macadam-index-bar .macadam-actions-zone #derivativeSwitchBox span {
+    font-size: 11px !important;
+    padding: 5px 5px 5px 17px !important;
+  }
+
+  body:not(#thePicturePage) .macadam-index-bar .macadam-derivative-switch>#derivativeSwitchBox>span i {
+    width: unset !important;
+    font-size: 11px !important;
+    left: 2px !important;
+    margin-bottom: 2px;
+  }
+
+  body:not(#thePicturePage) .macadam-index-bar .macadam-actions-zone #derivativeSwitchBox .derivativeSizeDetails {
+    font-size: 9px;
   }
 }

@@ -52,7 +52,7 @@
 
 .cal-field-options {
   position: absolute;
-  z-index: 20;
+  z-index: 40;
   top: calc(100% + 6px);
   left: 0;
   display: grid;
@@ -503,5 +503,80 @@
 @media (max-width: 520px) {
   .calendar-year-months {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .macadam-calendar-navigation {
+    flex-wrap: wrap;
+    row-gap: 22px;
+    margin-bottom: 18px;
+  }
+  .cal-field-selector { order: 1; }
+  .cal-view-modes { order: 2; margin-left: auto; gap: 7px; }
+  .cal-date-picker-zone {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 12px;
+  }
+  .cal-select-sort { font-size: 12px; }
+  .cal-btn-mode { padding: 4px 8px; font-size: 14px; }
+  .cal-current-date { width: 180px; }
+  .cal-date-popover {
+    width: min(300px, calc(100vw - 32px));
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .macadam-calendar-table {
+    width: 100vw;
+    margin: 0 calc(50% - 50vw);
+    table-layout: fixed;
+  }
+  .cal-day-cell { height: 60px; padding: 7px; border-color: var(--color-border-lighter); border-right: none; border-left: none; }
+  .cal-day-cell:not(.outside-month) + .cal-day-cell.outside-month,
+  .cal-day-cell.outside-month + .cal-day-cell:not(.outside-month) {
+    border-left: 1px solid var(--color-border-lighter);
+  }
+  .cal-day-cell:first-child { border-left: 0; }
+  .cal-day-cell:last-child { border-right: 0; }
+  .cal-day-cell .day-number { font-size: 12px; }
+  .cal-day-cell .photos-badge,
+  .cal-day-cell .cell-content { display: none; }
+  .cal-day-cell.has-photos::after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    right: 7px;
+    bottom: 7px;
+    height: 10px;
+    border-radius: 50px;
+    background: var(--color-variable-3);
+  }
+
+  .calendar-year-months {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 18px;
+    padding: 14px 16px;
+    border-radius: 0;
+    margin: 0 -15px;
+  }
+  .calendar-year-months .calendar-period { padding: 8px 0; }
+  .calendar-period h3 { font-weight: 700; margin-bottom: 20px; }
+  .calendar-period h3 a { color: var(--color-variable-4);}
+  .calendar-month-grid { border-spacing: 0; }
+  .calendar-month-grid thead { display: none; }
+  .calendar-month-day { height: 16px; padding: 1px 0; font-size: 8px; }
+  .calendar-month-day.has-photos { padding: 1px 0; }
+  .calendar-month-day.has-photos span { width: 14px; height: 14px; }
+  .calendar-month-day.has-photos span::before { top: -1px; }
+  body:has(.macadam-calendar-table) .macadam-footer a,
+  body:has(.macadam-calendar-wrapper) .macadam-footer a {
+    display: none;
+  }
+  body:has(.macadam-calendar-table) .macadam-footer,
+  body:has(.macadam-calendar-wrapper) .macadam-footer {
+    padding-bottom: 19px !important;
   }
 }

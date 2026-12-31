@@ -381,20 +381,20 @@
   }
 
   .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-thumb {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    width: calc(100% - 30px);
+    width: calc(100%);
+    display: flex !important;
   }
 
-  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-2small,
-  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-xsmall,
   .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-small {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 
-  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-medium,
   .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-large {
     grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-medium {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   }
 
   .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-xsmall .macadam-photo-card,
@@ -403,11 +403,6 @@
   .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-medium .macadam-photo-card,
   .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-large .macadam-photo-card {
     width: 100%;
-  }
-
-  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-thumb .macadam-photo-card {
-    width: 100%;
-    min-width: 0;
   }
 
   .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-thumb .macadam-photo-link,
@@ -430,8 +425,16 @@
     flex-shrink: 1;
   }
 
-  .macadam-photos-grid:not(.macadam-size-square) .photo-thumb-img {
-    height: 90px !important;
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-2small .photo-actions-trigger {
+    margin-top: -3px !important;
+  }
+
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-2small .photo-actions-trigger i.iconmaca-three-dot {
+    font-size: 14px;
+  }
+
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-2small .photo-title {
+    margin-top: 4px !important;
   }
 
   .macadam-photo-card,
@@ -440,9 +443,23 @@
     min-width: 0 !important;
   }
 
-  .photo-meta,
-  .photo-title {
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-2small .photo-meta,
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-2small .photo-title,
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-xsmall .photo-meta,
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-xsmall .photo-title {
     font-size: 10px !important;
+  }
+
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-small .photo-meta,
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-small .photo-title {
+    font-size: 11px !important;
+  }
+  
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-medium .photo-meta,
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-medium .photo-title,
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-large .photo-meta,
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-large .photo-title {
+    font-size: 13px !important;
   }
 
   .macadam-photo-infos {
@@ -456,7 +473,11 @@
 
   .pic-dropdown-menu {
     right: -5px;
-    min-width: 220px;
+    min-width: 190px;
+  }
+
+  .pic-dropdown-menu .dropdown-item {
+    padding: 10px 16px;
   }
 
   .macadam-photos-grid-title {
@@ -467,4 +488,16 @@
     margin-top: -10px !important;
   }
 
+}
+
+@media (max-width: 600px) {
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-medium {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-2small,
+  .macadam-photos-grid:not(.view-list-thumbnails).macadam-size-xsmall {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
 }

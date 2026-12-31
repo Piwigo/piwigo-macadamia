@@ -323,6 +323,7 @@ ul.macadam-info-list {
 ul.macadam-info-list li {
   padding-bottom: 22px;
   font-size: 14px;
+  font-family: "Open Sans", sans-serif;
   font-weight: 600;
 }
 
@@ -629,8 +630,8 @@ body#thePicturePage .macadam-footer {
 .macadam-actions-zone .album-dropdown-menu .dropdown-item.has-switchbox .switchBox {
   display: none;
   position: absolute !important;
-  right: calc(100% + 5px) !important;
-  top: -2px !important;
+  right: calc(100% + 10px) !important;
+  top: -9px !important;
   left: auto !important;
   padding: 10px 0 !important;
   background: var(--color-white) !important;
@@ -1055,6 +1056,10 @@ body#thePicturePage #commentAdd input[type="submit"]:active {
   color: var(--color-variable-4) !important;
 }
 
+body#thePicturePage .infos {
+  margin: 12px 290px 12px 20px;
+}
+
 /* MEDIA  */
 
 @media (max-width: 768px) {
@@ -1069,14 +1074,11 @@ body#thePicturePage #commentAdd input[type="submit"]:active {
     border-left: none !important;
     border-top: 1px solid var(--color-border-light) !important;
   }
+
   .macadam-carousel-strip {
     justify-content: flex-start !important;
     overflow-x: auto !important;
-    padding-right: 15px !important;
-  }
-
-  #breadcrumb .intermediate-album a:nth-of-type(1) {
-    display: none !important;
+    padding: 0 20px !important;
   }
 
   #breadcrumb .intermediate-album a:nth-of-type(2) {
@@ -1097,9 +1099,13 @@ body#thePicturePage #commentAdd input[type="submit"]:active {
   } */
 
   .picture-index-bar {
-    padding-left: 26px !important;
-    padding-right: 26px !important;
-    margin-top: 30px !important;
+    padding-left: 25px !important;
+    padding-right: 25px !important;
+    margin-bottom: 0 !important;
+  }
+
+  .picture-index-bar .js-picture-dropdown-trigger {
+    padding: 0;
   }
 
   .fullscreen-icon-container {
@@ -1112,6 +1118,7 @@ body#thePicturePage #commentAdd input[type="submit"]:active {
 
   .macadam-picture-viewer{
     padding-bottom: 26px;
+    gap: 30px;
   }
 
   .macadam-nav-arrow{
@@ -1139,5 +1146,81 @@ body#thePicturePage #commentAdd input[type="submit"]:active {
 
   .macadam-in-fullscreen .macadam-nav-arrow:not(.arrow-mobile) {
     display: flex !important;
+  }
+
+  .sidebar-meta-header .photo-title {
+    font-weight: 700;
+    font-size: 18px !important;
+    color: var(--color-variable-1) !important;
+  }
+
+  .macadam-photo-display {
+    min-height: 0 !important;
+    border-radius: 0;
+    border: none;
+    background-color: var(--color-background) !important;
+  }
+
+  .sidebar-scrollable-content {
+    padding: 15px 35px !important;
+  }
+
+  .imageComment {
+    font-size: 14px !important;
+    margin-bottom: 45px !important;
+  }
+
+  .strip-thumb-item {
+    width: 90px !important;
+    height: 60px !important;
+    flex: 0 0 90px !important;
+  }
+
+  .macadam-main-photo-stage {
+    padding: 0;
+  }
+
+  .macadam-actions-zone .album-dropdown-menu>.dropdown-item {
+    min-height: 30px;
+    padding: 8px;
+  }
+
+  .macadam-picture-container .macadam-actions-zone .dropdown-container>.album-dropdown-menu>i.index,
+  .macadam-actions-zone .dropdown-container>.album-dropdown-menu:has(>.dropdown-item.has-switchbox #derivativeSwitchBox[style*="display: block"])>i.index {
+    display: none !important;
+  }
+
+  .macadam-actions-zone #derivativeSwitchBox a {
+    font-size: 11px !important;
+    padding: 5px 5px 5px 20px !important;
+    letter-spacing: -0.3px !important;
+    min-height: 20px;
+  }
+  
+  .macadam-index-bar .macadam-actions-zone .album-dropdown-menu .dropdown-item.has-switchbox .switchBox {
+    padding: 3px 0 !important;
+    right: calc(100% + 5px)!important;
+    top: -2px!important;
+  }
+
+  body#thePicturePage .macadam-actions-zone .dropdown-container .album-dropdown-menu {
+    right: -20px !important;
+  }
+
+  body#thePicturePage .macadam-index-bar .macadam-actions-zone .album-dropdown-menu>.dropdown-item i {
+    font-size: 11px !important;
+    width: unset !important;
+  }
+
+  body#thePicturePage .macadam-index-bar .macadam-actions-zone #derivativeSwitchBox .switchCheck {
+    left: 3px;
+    margin-top: -1px;
+  }
+
+  body#thePicturePage .macadam-footer a {
+    display: none;
+  }
+  body#thePicturePage .macadam-footer {
+    padding-bottom: 19px !important;
   }
 }
