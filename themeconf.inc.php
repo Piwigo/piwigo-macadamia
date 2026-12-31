@@ -1650,9 +1650,11 @@ function macadam_assign_calendar_thumbnails()
   // The SQL retrieves image data and the day number in a single query.
   // It intentionally returns all matching photos in the month: filtering
   // to three thumbnails happens below, once per day.
+  // DISTINCT is required because a photo can belong to several albums. The
+  // date field is selected because MySQL requires it for DISTINCT + ORDER BY.
   $query = '
-SELECT i.id, i.file, i.representative_ext, i.path, i.width, i.height, i.rotation,
-    ' . pwg_db_get_dayofmonth($date_field) . ' AS day_number
+SELECT DISTINCT i.id, i.file, i.representative_ext, i.path, i.width, i.height, i.rotation,
+    i.' . $date_field . ', ' . pwg_db_get_dayofmonth($date_field) . ' AS day_number
   FROM ' . IMAGES_TABLE . ' i';
 
   // Limit category views to the current album and its sub-albums.
